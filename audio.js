@@ -100,10 +100,24 @@ window.HitsterAudio = (() => {
     return null;
   }
 
-  // Búsqueda JSONP en iTunes Search API (cero problemas de CORS incluso en file:// o iPad)
-  function jsonpItunesSearch(term, country = 'ES') {
+  function stripDecorators(str) {
+    return (str || '')
+      .replace(/\s*\([^)]*\)/g, ' ')
+      .replace(/\s*\[[^\]]*\]/g, ' ')
+      .replace(/\s+-\s+(single|remaster(ed)?.*|radio edit|edit|feat\.?.*|from .*|version.*)$/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function containsWholePhrase(haystack, needle) {
+    if (!haystack || !needle || needle.length < 4) return false;
+    return ` ${haystack} `.includes(` ${needle} `);
+  }
+
+  // Helper JSONP genérico con timeout y limpieza segura
+  function jsonpRequest(buildUrl, cbPrefix) {
     return new Promise((resolve) => {
-      const cbName = '__hitsterItunesCb_' + Math.random().toString(36).slice(2, 10);
+      const cbName = cbPrefix + Math.random().toString(36).slice(2, 10);
       const script = document.createElement('script');
       let finished = false;
 
@@ -120,7 +134,7 @@ window.HitsterAudio = (() => {
         if (!finished) {
           finished = true;
           cleanup();
-          resolve([]);
+          resolve(null);
         }
       }, 6500);
 
@@ -129,67 +143,223 @@ window.HitsterAudio = (() => {
         finished = true;
         clearTimeout(timer);
         cleanup();
-        resolve((data && data.results) || []);
+        resolve(data);
       };
 
-      const encoded = encodeURIComponent(term);
-      script.src = `https://itunes.apple.com/search?term=${encoded}&media=music&entity=song&limit=8&country=${country}&callback=${cbName}`;
+      script.src = buildUrl(cbName);
       script.onerror = () => {
         if (!finished) {
           finished = true;
           clearTimeout(timer);
           cleanup();
-          resolve([]);
+          resolve(null);
         }
       };
       document.head.appendChild(script);
     });
   }
 
-  function pickBestItunesResult(results, song) {
-    if (!results || !results.length) return null;
+  // Búsqueda JSONP en iTunes Search API (cero problemas de CORS incluso en file:// o iPad)
+  async function jsonpItunesSearch(term, country = 'ES') {
+    const encoded = encodeURIComponent(term);
+    const data = await jsonpRequest(
+      (cb) =>
+        `https://itunes.apple.com/search?term=${encoded}&media=music&entity=song&limit=15&country=${country}&callback=${cb}`,
+      '__hitsterItunesCb_'
+    );
+    const results = (data && data.results) || [];
+    return results
+      .filter((item) => Boolean(item.previewUrl))
+      .map((item) => ({
+        title: item.trackName || '',
+        titleShort: item.trackName || '',
+        artist: item.artistName || '',
+        album: item.collectionName || '',
+        previewUrl: item.previewUrl,
+        artwork: item.artworkUrl100
+          ? item.artworkUrl100.replace('100x100bb', '400x400bb')
+          : null,
+        source: 'Preview 30s',
+        ttlMs: 0
+      }));
+  }
+
+  // Búsqueda JSONP en Deezer API (fallback de alta cobertura para temas ausentes o enterrados en iTunes)
+  async function jsonpDeezerSearch(query) {
+    const encoded = encodeURIComponent(query);
+    const data = await jsonpRequest(
+      (cb) =>
+        `https://api.deezer.com/search?q=${encoded}&limit=10&output=jsonp&callback=${cb}`,
+      '__hitsterDeezerCb_'
+    );
+    const results = (data && data.data) || [];
+    return results
+      .filter((item) => Boolean(item.preview))
+      .map((item) => ({
+        title: item.title || '',
+        titleShort: item.title_short || item.title || '',
+        artist: (item.artist && item.artist.name) || '',
+        album: (item.album && item.album.title) || '',
+        previewUrl: item.preview,
+        artwork:
+          (item.album && (item.album.cover_big || item.album.cover_medium)) || null,
+        source: 'Preview 30s',
+        // Los enlaces firmados de Deezer caducan, renovarlos cada 10 min
+        ttlMs: 10 * 60 * 1000
+      }));
+  }
+
+  const STRONG_BAD_WORDS = [
+    'karaoke',
+    'tribute',
+    'cover',
+    'instrumental',
+    'lullaby',
+    'ringtone',
+    'piano',
+    '8 bit',
+    'male version',
+    'female version',
+    'version salsa',
+    'version bachata',
+    'mandarin version',
+    'chinese version',
+    'japanese version',
+    'korean version',
+    'rumba mix',
+    'tabata',
+    'en vivo',
+    'acoustic',
+    'lo fi',
+    'sped up',
+    'slowed'
+  ];
+
+  const MILD_BAD_WORDS = ['remix', 'live'];
+
+  function pickBestCandidate(candidates, song) {
+    if (!candidates || !candidates.length) return null;
+
     const targetTitle = normalizeKey(song.title);
-    const targetArtist = normalizeKey(song.artist);
-    const artistTokens = targetArtist.split(' ').filter((w) => w.length > 2);
+    const coreTargetTitle = normalizeKey(stripDecorators(song.title));
+    const targetWords = coreTargetTitle.split(' ').filter((w) => w.length >= 3);
+
+    const fullTargetArtist = normalizeKey(song.artist);
+    const primaryTargetArtist = normalizeKey(song.artist.split('&')[0].trim());
+    const artistTokens = fullTargetArtist.split(' ').filter((w) => w.length >= 3);
+    const noteTokens = normalizeKey(song.note || '')
+      .split(' ')
+      .filter((w) => w.length >= 3);
+
+    const isLooseArtist = song.pack === 'cine_disney' || Boolean(song.searchQuery);
+    const minScore = isLooseArtist ? 12 : 16;
 
     let best = null;
     let bestScore = -1;
 
-    for (const item of results) {
+    for (const item of candidates) {
       if (!item.previewUrl) continue;
-      const track = normalizeKey(item.trackName);
-      const artist = normalizeKey(item.artistName);
-      let score = 0;
 
-      if (track === targetTitle) score += 10;
-      else if (track.includes(targetTitle) || targetTitle.includes(track)) score += 6;
+      const candTitle = normalizeKey(item.title);
+      const coreCandTitle = normalizeKey(stripDecorators(item.titleShort || item.title));
+      const candArtist = normalizeKey(item.artist);
+      const candAlbum = normalizeKey(item.album);
 
-      if (artist === targetArtist) score += 8;
-      else if (artist.includes(targetArtist) || targetArtist.includes(artist)) score += 5;
-      else {
-        for (const tok of artistTokens) {
-          if (artist.includes(tok)) score += 2;
+      // 1. Coincidencia OBLIGATORIA de título
+      let titleScore = 0;
+      if (
+        (coreCandTitle && coreTargetTitle && coreCandTitle === coreTargetTitle) ||
+        (candTitle && targetTitle && candTitle === targetTitle)
+      ) {
+        titleScore = 18;
+      } else if (
+        containsWholePhrase(candTitle, coreTargetTitle) ||
+        containsWholePhrase(coreCandTitle, coreTargetTitle) ||
+        containsWholePhrase(coreTargetTitle, coreCandTitle)
+      ) {
+        titleScore = 12;
+      } else if (targetWords.length > 0) {
+        const candWordSet = new Set(
+          `${candTitle} ${coreCandTitle}`.split(' ').filter((w) => w.length >= 3)
+        );
+        let shared = 0;
+        for (const w of targetWords) {
+          if (candWordSet.has(w)) shared++;
+        }
+        const ratio = shared / targetWords.length;
+        if (ratio >= 0.65 || (shared >= 2 && ratio >= 0.6)) {
+          titleScore = 8;
         }
       }
 
-      // Penalizar versiones karaoke / tributo / instrumental / cover
-      const badWords = ['karaoke', 'tribute', 'cover', 'instrumental', 'lullaby', 'ringtone', 'piano version'];
-      if (badWords.some((w) => track.includes(w) || artist.includes(w))) {
-        score -= 12;
+      if (titleScore === 0) continue;
+
+      // 2. Coincidencia de artista (y álbum para bandas sonoras / Disney)
+      let artistScore = 0;
+      if (
+        (candArtist && fullTargetArtist && candArtist === fullTargetArtist) ||
+        (candArtist && primaryTargetArtist && candArtist === primaryTargetArtist) ||
+        containsWholePhrase(candArtist, primaryTargetArtist) ||
+        containsWholePhrase(primaryTargetArtist, candArtist) ||
+        containsWholePhrase(fullTargetArtist, candArtist)
+      ) {
+        artistScore = 12;
+      } else {
+        let tokenHits = 0;
+        for (const tok of artistTokens) {
+          if (containsWholePhrase(candArtist, tok) || candArtist.split(' ').includes(tok)) {
+            tokenHits++;
+          }
+        }
+        if (tokenHits > 0) {
+          artistScore = Math.min(10, tokenHits * 4);
+        }
       }
 
+      if (isLooseArtist && artistScore < 8) {
+        const albumMatchesArtist = artistTokens.some((tok) => candAlbum.includes(tok));
+        const albumMatchesNote = noteTokens.some((tok) => candAlbum.includes(tok));
+        if (albumMatchesArtist || albumMatchesNote) {
+          artistScore = Math.max(artistScore, 8);
+        }
+      }
+
+      // Rechazar covers de artistas desconocidos fuera de cine/Disney/searchQuery
+      if (!isLooseArtist && artistScore === 0) continue;
+
+      // 3. Penalizaciones por karaoke / covers / remixes no pedidos
+      const haystackAll = `${candTitle} ${candArtist} ${candAlbum}`;
+      const targetAll = `${targetTitle} ${fullTargetArtist}`;
+      let penalty = 0;
+
+      for (const bad of STRONG_BAD_WORDS) {
+        if (haystackAll.includes(bad) && !targetAll.includes(bad)) {
+          penalty -= 25;
+          break;
+        }
+      }
+      for (const bad of MILD_BAD_WORDS) {
+        if (containsWholePhrase(candTitle, bad) && !containsWholePhrase(targetTitle, bad)) {
+          penalty -= 10;
+        }
+      }
+
+      const score = titleScore + artistScore + penalty + (candTitle === targetTitle ? 2 : 0);
       if (score > bestScore) {
         bestScore = score;
         best = item;
       }
     }
 
-    return best || results.find((r) => Boolean(r.previewUrl)) || null;
+    return best && bestScore >= minScore ? best : null;
   }
 
   async function resolveSong(song) {
     if (!song) return null;
-    if (resolvedCache.has(song.id)) return resolvedCache.get(song.id);
+    const cached = resolvedCache.get(song.id);
+    if (cached && (!cached.expiresAt || cached.expiresAt > Date.now())) {
+      return cached;
+    }
 
     // 1. Prioridad: audioUrl directo (MP3 propio en nube o local)
     if (song.audioUrl) {
@@ -204,7 +374,8 @@ window.HitsterAudio = (() => {
         url: fullUrl,
         artwork: song.artwork || null,
         source: song.audioUrl.startsWith('blob:') ? 'MP3 local' : 'MP3 propio',
-        startAt: Number(song.startAt) || 0
+        startAt: Number(song.startAt) || 0,
+        expiresAt: 0
       };
       resolvedCache.set(song.id, resolved);
       return resolved;
@@ -217,32 +388,42 @@ window.HitsterAudio = (() => {
         url: localMatch,
         artwork: song.artwork || null,
         source: 'MP3 local',
-        startAt: Number(song.startAt) || 0
+        startAt: Number(song.startAt) || 0,
+        expiresAt: 0
       };
       resolvedCache.set(song.id, resolved);
       return resolved;
     }
 
-    // 3. Prioridad: Preview automático de 30s vía iTunes API (ES y fallback US)
+    // 3. Prioridad: Búsqueda estricta híbrida (iTunes ES -> Deezer exacto -> Deezer general -> iTunes US)
     const cleanArtist = song.artist.split('&')[0].trim();
-    const query = song.searchQuery || `${song.title} ${cleanArtist}`;
-    let results = await jsonpItunesSearch(query, 'ES');
-    let best = pickBestItunesResult(results, song);
+    const coreTitle = stripDecorators(song.title);
+    const generalQuery = song.searchQuery || `${song.title} ${cleanArtist}`;
+    const deezerExactQuery = song.searchQuery
+      ? song.searchQuery
+      : `artist:"${cleanArtist}" track:"${coreTitle}"`;
+
+    let best = pickBestCandidate(await jsonpItunesSearch(generalQuery, 'ES'), song);
 
     if (!best) {
-      results = await jsonpItunesSearch(query, 'US');
-      best = pickBestItunesResult(results, song);
+      best = pickBestCandidate(await jsonpDeezerSearch(deezerExactQuery), song);
+    }
+
+    if (!best) {
+      best = pickBestCandidate(await jsonpDeezerSearch(generalQuery), song);
+    }
+
+    if (!best) {
+      best = pickBestCandidate(await jsonpItunesSearch(generalQuery, 'US'), song);
     }
 
     if (best && best.previewUrl) {
-      const artwork = best.artworkUrl100
-        ? best.artworkUrl100.replace('100x100bb', '400x400bb')
-        : null;
       const resolved = {
         url: best.previewUrl,
-        artwork,
-        source: 'Preview 30s',
-        startAt: 0
+        artwork: best.artwork || null,
+        source: best.source || 'Preview 30s',
+        startAt: 0,
+        expiresAt: best.ttlMs ? Date.now() + best.ttlMs : 0
       };
       resolvedCache.set(song.id, resolved);
       return resolved;
@@ -327,7 +508,13 @@ window.HitsterAudio = (() => {
   }
 
   function getCached(songId) {
-    return resolvedCache.get(songId) || null;
+    const cached = resolvedCache.get(songId);
+    if (!cached) return null;
+    if (cached.expiresAt && cached.expiresAt <= Date.now()) {
+      resolvedCache.delete(songId);
+      return null;
+    }
+    return cached;
   }
 
   return {
