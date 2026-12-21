@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#22134a"/>
+      <stop offset="100%" stop-color="#090714"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="28%" stop-color="#d8ccff"/>
+      <stop offset="65%" stop-color="#6c49c9"/>
+      <stop offset="100%" stop-color="#1f1242"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF2D78"/>
+      <stop offset="25%" stop-color="#FFD21F"/>
+      <stop offset="50%" stop-color="#24E57A"/>
+      <stop offset="75%" stop-color="#00C2FF"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="198" fill="none" stroke="url(#ring)" stroke-width="26"/>
+  <circle cx="256" cy="256" r="142" fill="url(#ball)"/>
+  <!-- Disco facets -->
+  <g stroke="#ffffff" stroke-opacity="0.32" stroke-width="3" fill="none">
+    <ellipse cx="256" cy="256" rx="142" ry="42"/>
+    <ellipse cx="256" cy="256" rx="142" ry="96"/>
+    <ellipse cx="256" cy="256" rx="46" ry="142"/>
+    <ellipse cx="256" cy="256" rx="98" ry="142"/>
+    <line x1="114" y1="256" x2="398" y2="256"/>
+    <line x1="256" y1="114" x2="256" y2="398"/>
+  </g>
+  <!-- Sparkles -->
+  <g fill="#ffffff">
+    <path d="M196 178 l7 16 16 7 -16 7 -7 16 -7-16 -16-7 16-7z"/>
+    <path d="M332 288 l5 12 12 5 -12 5 -5 12 -5-12 -12-5 12-5z" fill="#FFD21F"/>
+    <circle cx="315" cy="182" r="7" fill="#00C2FF"/>
+  </g>
+</svg>

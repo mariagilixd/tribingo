@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hitster Bingo" />
+  <meta name="theme-color" content="#090714" />
+  <title>HITSTER BINGO — Mesa Musical</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-state="idle">
+  <!-- Fondo ambiental reactivo al color de la categoría -->
+  <div class="ambient-bg" id="ambientBg" aria-hidden="true">
+    <div class="disco-rays" id="discoRays"></div>
+    <div class="ambient-glow"></div>
+    <div class="timeup-flash" id="timeupFlash"></div>
+  </div>
+
+  <!-- Confetti para celebración de ¡BINGO! -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Barra espejo 360° (boca abajo para jugadores del lado opuesto de la mesa) -->
+  <div class="mirror-bar" id="mirrorBar" aria-hidden="true">
+    <div class="mirror-content" id="mirrorContent"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Barra superior -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <span class="brand-dot"></span>
+          <span class="brand-title">HITSTER <span class="brand-accent">BINGO</span></span>
+        </div>
+        <div class="deck-pill" id="deckPill" title="Canciones disponibles en el mazo">
+          <span id="remainingCount">110</span> canciones · Ronda <span id="roundCount">1</span>
+        </div>
+      </div>
+
+      <!-- Selector Cara A / Cara B -->
+      <div class="side-switch" role="group" aria-label="Nivel de dificultad">
+        <button class="side-btn active" id="btnSideA" data-side="A">
+          <span class="side-badge">CARA A</span>
+          <span class="side-sub">Principiantes</span>
+        </button>
+        <button class="side-btn" id="btnSideB" data-side="B">
+          <span class="side-badge">CARA B</span>
+          <span class="side-sub">Expertos</span>
+        </button>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="top-actions">
+        <button class="icon-btn" id="btnMirror" title="Vista 360° (espejo para el otro lado de la mesa)">
+          <span>🔄</span>
+          <span class="btn-label">360°</span>
+        </button>
+        <button class="icon-btn bingo-btn" id="btnBingo" title="¡Alguien ha hecho Bingo!">
+          <span>🏆</span>
+          <span class="btn-label">¡BINGO!</span>
+        </button>
+        <a class="icon-btn" href="./cartones.html" target="_blank" rel="noopener" title="Generar e imprimir cartones 5×5">
+          <span>🖨️</span>
+          <span class="btn-label">Cartones</span>
+        </a>
+        <button class="icon-btn" id="btnSettings" title="Mazos, MP3 y Ajustes">
+          <span>⚙️</span>
+          <span class="btn-label">Ajustes</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Escenario central: Ruleta + Bola de Discoteca -->
+    <main class="stage">
+      <!-- Banner de categoría activa -->
+      <section class="category-banner" id="categoryBanner" aria-live="polite">
+        <div class="cat-chip" id="catChip">
+          <span class="cat-chip-icon" id="catChipIcon">🪩</span>
+          <span class="cat-chip-name" id="catChipName">TOCA LA BOLA PARA EMPEZAR</span>
+        </div>
+        <p class="cat-prompt" id="catPrompt">
+          Gira la bola de discoteca para sortear el color de esta ronda
+        </p>
+      </section>
+
+      <!-- Ruleta de 5 colores + Bola central -->
+      <section class="wheel-zone" id="wheelZone">
+        <div class="wheel-pointer" aria-hidden="true">
+          <svg viewBox="0 0 40 46" width="38" height="44">
+            <path d="M20 44 L4 10 C2 5 6 1 11 1 L29 1 C34 1 38 5 36 10 Z" fill="#ffffff" stroke="#090714" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="wheel-wrapper" id="wheelWrapper">
+          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 500 500" aria-label="Ruleta de categorías"></svg>
+
+          <!-- Anillo de progreso del temporizador -->
+          <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="timer-ring-bg" cx="110" cy="110" r="98" />
+            <circle class="timer-ring-progress" id="timerRingProgress" cx="110" cy="110" r="98" />
+          </svg>
+
+          <!-- Bola de discoteca central interactiva -->
+          <button class="disco-ball" id="discoBallBtn" type="button" aria-label="Girar bola de discoteca">
+            <span class="disco-facets" aria-hidden="true"></span>
+            <span class="disco-shine" aria-hidden="true"></span>
+            <span class="disco-center-ui">
+              <span class="disco-main-label" id="discoMainLabel">GIRAR</span>
+              <span class="disco-sub-label" id="discoSubLabel">Toca o desliza</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Panel inferior de controles contextuales -->
+      <section class="action-bar" id="actionBar">
+        <!-- Estado IDLE -->
+        <div class="action-group" data-for="idle">
+          <button class="primary-btn" id="btnSpinAction">🪩 GIRAR BOLA DE DISCOTECA</button>
+        </div>
+
+        <!-- Estado CATEGORY_READY -->
+        <div class="action-group hidden" data-for="category_ready">
+          <button class="primary-btn pulse-btn" id="btnPlayAction">▶ REPRODUCIR CANCIÓN (<span class="timer-val">25</span>s)</button>
+          <div class="secondary-row">
+            <button class="ghost-btn" id="btnRespin">↻ Volver a girar</button>
+            <button class="ghost-btn" id="btnSkipSong">🔀 Cambiar canción</button>
+          </div>
+        </div>
+
+        <!-- Estado PLAYING -->
+        <div class="action-group hidden" data-for="playing">
+          <div class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="secondary-row">
+            <button class="primary-btn small-primary" id="btnRevealEarly">✨ PARAR Y REVELAR</button>
+            <button class="ghost-btn" id="btnPauseResume">⏸ Pausar</button>
+          </div>
+        </div>
+
+        <!-- Estado TIME_UP -->
+        <div class="action-group hidden" data-for="time_up">
+          <button class="primary-btn pulse-btn reveal-btn" id="btnRevealNow">✨ REVELAR RESPUESTA</button>
+          <div class="secondary-row">
+            <button class="ghost-btn" id="btnReplayClip">🔊 Escuchar otra vez</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Leyenda rápida de los 5 colores en el borde inferior -->
+    <footer class="legend-strip" id="legendStrip"></footer>
+  </div>
+
+  <!-- Modal / Tarjeta de Respuesta Revelada -->
+  <div class="reveal-overlay hidden" id="revealOverlay" role="dialog" aria-modal="true" aria-labelledby="revealAnswerBig">
+    <div class="reveal-card" id="revealCard">
+      <div class="reveal-cat-bar" id="revealCatBar">
+        <span id="revealCatIcon">🎤</span>
+        <span id="revealCatLabel">ROSA · GRUPO O SOLISTA</span>
+      </div>
+
+      <div class="reveal-answer-box">
+        <span class="reveal-kicker">RESPUESTA CORRECTA</span>
+        <h2 class="reveal-answer-big" id="revealAnswerBig">GRUPO / DÚO</h2>
+        <p class="reveal-answer-detail" id="revealAnswerDetail"></p>
+      </div>
+
+      <div class="song-meta-card">
+        <div class="song-cover-wrap">
+          <img class="song-cover hidden" id="revealCover" alt="Portada del álbum" />
+          <div class="song-cover-fallback" id="revealCoverFallback">💿</div>
+        </div>
+        <div class="song-meta-text">
+          <div class="song-title" id="revealSongTitle">Rosas</div>
+          <div class="song-artist" id="revealSongArtist">La Oreja de Van Gogh</div>
+          <div class="song-tags">
+            <span class="meta-tag year-tag" id="revealSongYear">2003</span>
+            <span class="meta-tag" id="revealSongType">Grupo</span>
+            <span class="meta-tag pack-tag" id="revealSongPack">🇪🇸 Pop y Clásicos Españoles</span>
+            <span class="meta-tag source-tag" id="revealSongSource">Preview 30s</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="reveal-mark-hint" id="revealMarkHint">
+        Si has acertado, tacha o pon una ficha en una casilla <strong>ROSA</strong> de tu cartón.
+      </p>
+
+      <div class="reveal-actions">
+        <button class="ghost-btn" id="btnListenAgainReveal">🔊 Volver a oír</button>
+        <button class="primary-btn" id="btnNextRound">🎡 SIGUIENTE RONDA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Celebración ¡BINGO! -->
+  <div class="reveal-overlay hidden" id="bingoOverlay" role="dialog" aria-modal="true">
+    <div class="bingo-modal">
+      <div class="bingo-trophy">🏆</div>
+      <h2 class="bingo-title">¡BINGO MUSICAL!</h2>
+      <p class="bingo-subtitle">¡Tenemos campeón de la mesa de Hitster Bingo!</p>
+      <div class="bingo-actions">
+        <button class="ghost-btn" id="btnCloseBingo">Seguir jugando</button>
+        <button class="primary-btn" id="btnNewGameAfterBingo">🔄 Nueva partida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel lateral de Ajustes, Mazos y Música Híbrida -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Ajustes del juego">
+    <div class="drawer-header">
+      <h3>⚙️ Ajustes y Música</h3>
+      <button class="close-drawer-btn" id="btnCloseDrawer" aria-label="Cerrar ajustes">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Packs de canciones -->
+      <div class="setting-block">
+        <h4>🎵 Mazos activos</h4>
+        <div class="pack-presets" id="packPresets">
+          <button type="button" class="preset-btn" data-preset="all">✅ Todos</button>
+          <button type="button" class="preset-btn" data-preset="es">🇪🇸 Fiesta ES</button>
+          <button type="button" class="preset-btn" data-preset="intl">🌍 Internacional</button>
+        </div>
+        <div class="packs-list" id="packsList"></div>
+      </div>
+
+      <!-- Duración del temporizador -->
+      <div class="setting-block">
+        <h4>⏱️ Tiempo por ronda</h4>
+        <div class="segmented" id="timerSegmented">
+          <button data-sec="15">15s</button>
+          <button data-sec="20">20s</button>
+          <button data-sec="25" class="active">25s</button>
+          <button data-sec="30">30s</button>
+        </div>
+      </div>
+
+      <!-- Efectos y utilidades -->
+      <div class="setting-block">
+        <h4>🎛️ Opciones de mesa</h4>
+        <label class="toggle-row">
+          <span>Efectos de sonido (ruleta, bocina, bingo)</span>
+          <input type="checkbox" id="chkSfx" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Modo 360° (texto espejo arriba)</span>
+          <input type="checkbox" id="chkMirror" />
+        </label>
+      </div>
+
+      <!-- Modo Híbrido: MP3 locales / Nube / Spotify CSV -->
+      <div class="setting-block">
+        <h4>☁️ Música propia (Modo Híbrido)</h4>
+        <p class="setting-help">
+          Por defecto reproduce previews automáticos de 30s sin cuentas. Si además quieres usar tus propios MP3 o playlists de Spotify:
+        </p>
+
+        <div class="hybrid-tool">
+          <label class="file-upload-btn">
+            📂 Cargar MP3 locales (carpeta o archivos)
+            <input type="file" id="inputLocalMp3" multiple accept="audio/*,.mp3,.m4a,.wav" hidden />
+          </label>
+          <small class="hint-text">Tip: si los archivos se llaman <code>Artista - Título (Año).mp3</code> se añaden al mazo automáticamente.</small>
+        </div>
+
+        <div class="hybrid-tool">
+          <label class="file-upload-btn secondary-upload">
+            📥 Importar Playlist (CSV de Exportify o JSON)
+            <input type="file" id="inputImportPlaylist" accept=".csv,.json" hidden />
+          </label>
+          <small class="hint-text">Exporta tu playlist de Spotify en CSV con Exportify y cárgala aquí; sonará con previews automáticos.</small>
+        </div>
+
+        <div class="hybrid-tool">
+          <label class="field-label" for="inputCloudBase">URL base de tu carpeta Cloud MP3 (opcional, ej. Cloudflare R2)</label>
+          <div class="inline-input">
+            <input type="url" id="inputCloudBase" placeholder="https://tu-bucket.r2.dev/canciones" />
+            <button class="mini-btn" id="btnSaveCloudBase">Guardar</button>
+          </div>
+        </div>
+
+        <div class="custom-songs-status" id="customSongsStatus"></div>
+      </div>
+
+      <!-- Gestión de partida -->
+      <div class="setting-block">
+        <h4>🔄 Partida</h4>
+        <div class="danger-actions">
+          <button class="ghost-btn full-btn" id="btnResetPlayed">Barajar de nuevo todas las canciones</button>
+          <button class="ghost-btn full-btn danger-btn hidden" id="btnClearCustom">Borrar canciones importadas</button>
+        </div>
+      </div>
+
+      <div class="setting-block tip-ipad">
+        <h4>📱 Instalar en iPad (Pantalla completa)</h4>
+        <p class="setting-help">
+          Abre esta página en <strong>Safari</strong> en tu iPad, toca el botón <strong>Compartir</strong> (cuadrado con flecha) y elige <strong>«Añadir a pantalla de inicio»</strong>.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Notificaciones Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./songs.js"></script>
+  <script src="./sfx.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

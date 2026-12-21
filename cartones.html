@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HITSTER BINGO — Generador de Cartones Imprimibles</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ui: #0d0a1c;
+      --panel-ui: #171230;
+      --border-ui: rgba(255, 255, 255, 0.13);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg-ui);
+      color: #ffffff;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* ---------- Barra de controles (solo pantalla) ---------- */
+    .controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 11, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-ui);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--border-ui);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .controls-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .controls-title p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .controls-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-ui);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .ctrl-group select {
+      background: #231c45;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .ctrl-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #ff2d78;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-shuffle {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid var(--border-ui);
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, #ff2d78, #ffc700);
+      color: #16081d;
+      box-shadow: 0 6px 20px rgba(255, 45, 120, 0.35);
+    }
+
+    .print-tip-banner {
+      max-width: 210mm;
+      margin: 16px auto 0;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(31, 217, 116, 0.12);
+      border: 1px solid rgba(31, 217, 116, 0.35);
+      font-size: 0.86rem;
+      color: #d6ffea;
+      line-height: 1.45;
+    }
+
+    /* ---------- Contenedor de hojas A4 ---------- */
+    .sheets-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 12px 48px;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #11111a;
+      border-radius: 6px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      padding: 8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .a4-sheet.theme-dark {
+      background: #0d091f;
+      color: #ffffff;
+    }
+
+    .cut-line {
+      width: 100%;
+      border-top: 1.5px dashed #9ca3af;
+      position: relative;
+      margin: 2mm 0;
+      height: 0;
+    }
+
+    .cut-line::before {
+      content: "✂ Cortar por la línea";
+      position: absolute;
+      left: 50%;
+      top: -9px;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: #6b7280;
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 0 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .a4-sheet.theme-dark .cut-line::before {
+      background: #0d091f;
+      color: #9ca3af;
+    }
+
+    /* ---------- Cartón individual (tamaño aprox. A5 horizontal dentro del A4) ---------- */
+    .bingo-card {
+      width: 100%;
+      height: 136mm;
+      border: 2.2pt solid #171230;
+      border-radius: 5mm;
+      padding: 4.5mm 5.5mm;
+      display: grid;
+      grid-template-columns: 1fr 64mm;
+      grid-template-rows: auto 1fr;
+      gap: 3mm 5mm;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .a4-sheet.theme-dark .bingo-card {
+      background: #14102b;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .card-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5pt solid #e5e7eb;
+      padding-bottom: 2.2mm;
+    }
+
+    .a4-sheet.theme-dark .card-header {
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .card-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 14pt;
+      letter-spacing: 0.04em;
+    }
+
+    .card-brand-pill {
+      background: #171230;
+      color: #ffffff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .a4-sheet.theme-dark .card-brand-pill {
+      background: #ff2d78;
+    }
+
+    .card-player-field {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .a4-sheet.theme-dark .card-player-field {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .name-line {
+      display: inline-block;
+      width: 44mm;
+      border-bottom: 1.2pt solid #9ca3af;
+    }
+
+    .card-number {
+      font-size: 9pt;
+      font-weight: 800;
+      color: #6b7280;
+      background: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .a4-sheet.theme-dark .card-number {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
+    }
+
+    /* Cuadrícula 5x5 */
+    .grid-5x5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 2.2mm;
+      width: 112mm;
+      height: 112mm;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .cell {
+      border-radius: 3mm;
+      border: 2pt solid var(--c-hex);
+      background: var(--c-light);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .a4-sheet.theme-dark .cell {
+      background: color-mix(in srgb, var(--c-hex) 24%, #14102b);
+    }
+
+    .cell-icon {
+      position: absolute;
+      top: 1.2mm;
+      left: 1.6mm;
+      font-size: 8.5pt;
+      opacity: 0.72;
+      line-height: 1;
+    }
+
+    .cell-dot {
+      position: absolute;
+      bottom: 1.4mm;
+      right: 1.6mm;
+      width: 2.8mm;
+      height: 2.8mm;
+      border-radius: 50%;
+      background: var(--c-hex);
+    }
+
+    .cell-center-guide {
+      width: 12mm;
+      height: 12mm;
+      border-radius: 50%;
+      border: 1pt dashed color-mix(in srgb, var(--c-hex) 55%, transparent);
+    }
+
+    .cell.free-cell {
+      border-color: #171230;
+      background: linear-gradient(135deg, #fff5cc, #ffe0ec);
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .a4-sheet.theme-dark .cell.free-cell {
+      border-color: #ffc700;
+      background: linear-gradient(135deg, rgba(255, 199, 0, 0.35), rgba(255, 45, 120, 0.35));
+    }
+
+    .free-star {
+      font-size: 16pt;
+      line-height: 1;
+    }
+
+    .free-label {
+      font-size: 6.5pt;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #171230;
+    }
+
+    .a4-sheet.theme-dark .free-label {
+      color: #ffffff;
+    }
+
+    /* Columna derecha: zona de respuesta + leyenda */
+    .card-side-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3mm;
+      height: 100%;
+    }
+
+    .answer-box {
+      flex: 1;
+      border: 2pt solid #171230;
+      border-radius: 3.5mm;
+      background: #ffffff;
+      padding: 2.8mm 3mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #11111a;
+    }
+
+    .a4-sheet.theme-dark .answer-box {
+      border-color: #ffffff;
+      /* Siempre fondo blanco para que se vea el rotulador borrable al plastificar */
+      background: #ffffff;
+    }
+
+    .answer-box-title {
+      font-size: 7.5pt;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    .answer-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      padding: 2mm 1mm;
+    }
+
+    .answer-lines span {
+      display: block;
+      border-bottom: 1pt dotted #d1d5db;
+      height: 8mm;
+    }
+
+    .answer-box-foot {
+      font-size: 6.8pt;
+      text-align: center;
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    .mini-key {
+      border-radius: 3mm;
+      background: #f8fafc;
+      border: 1pt solid #e2e8f0;
+      padding: 2.5mm 3mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4mm;
+    }
+
+    .a4-sheet.theme-dark .mini-key {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .mini-key-title {
+      font-size: 7pt;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 1px;
+    }
+
+    .a4-sheet.theme-dark .mini-key-title {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .mini-key-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 7pt;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .mini-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ---------- Hoja final de Reglas y Chuleta de Mesa ---------- */
+    .rules-sheet {
+      padding: 12mm;
+      justify-content: flex-start;
+      gap: 7mm;
+    }
+
+    .rules-header {
+      text-align: center;
+      border-bottom: 2.5pt solid #171230;
+      padding-bottom: 4mm;
+    }
+
+    .a4-sheet.theme-dark .rules-header {
+      border-bottom-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .rules-header h2 {
+      margin: 0;
+      font-size: 22pt;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .rules-header p {
+      margin: 2mm 0 0;
+      font-size: 10.5pt;
+      color: #4b5563;
+      font-weight: 600;
+    }
+
+    .a4-sheet.theme-dark .rules-header p {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4mm;
+    }
+
+    .step-box {
+      border: 1.5pt solid #e2e8f0;
+      border-radius: 4mm;
+      padding: 4mm;
+      background: #f8fafc;
+    }
+
+    .a4-sheet.theme-dark .step-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .step-num {
+      display: inline-block;
+      background: #171230;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 9pt;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 2mm;
+    }
+
+    .a4-sheet.theme-dark .step-num {
+      background: #ff2d78;
+    }
+
+    .step-box h3 {
+      margin: 0 0 1.5mm;
+      font-size: 11pt;
+    }
+
+    .step-box p {
+      margin: 0;
+      font-size: 8.8pt;
+      line-height: 1.35;
+      color: #374151;
+    }
+
+    .a4-sheet.theme-dark .step-box p {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .sides-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm;
+    }
+
+    .side-table {
+      border: 2pt solid #171230;
+      border-radius: 4.5mm;
+      overflow: hidden;
+    }
+
+    .a4-sheet.theme-dark .side-table {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .side-table-head {
+      padding: 3.5mm 4mm;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12pt;
+      text-align: center;
+    }
+
+    .side-table-head.head-a {
+      background: linear-gradient(135deg, #ff2d78, #a855f7);
+    }
+
+    .side-table-head.head-b {
+      background: linear-gradient(135deg, #00c2ff, #6366f1);
+    }
+
+    .side-table-body {
+      padding: 3.5mm 4mm;
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+    }
+
+    .cat-rule-row {
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      padding: 2.5mm 3mm;
+      border-radius: 3mm;
+      border-left: 4.5pt solid var(--c-hex);
+      background: var(--c-light);
+      color: #11111a;
+    }
+
+    .cat-rule-row strong {
+      display: block;
+      font-size: 10pt;
+    }
+
+    .cat-rule-row span {
+      display: block;
+      font-size: 8.3pt;
+      color: #374151;
+    }
+
+    .win-box {
+      border: 2pt dashed #ffc700;
+      background: #fffbeb;
+      color: #1c1917;
+      border-radius: 4mm;
+      padding: 4.5mm 6mm;
+      text-align: center;
+    }
+
+    .win-box h3 {
+      margin: 0 0 1.5mm;
+      font-size: 13pt;
+    }
+
+    .win-box p {
+      margin: 0;
+      font-size: 9.5pt;
+      line-height: 1.4;
+    }
+
+    /* ---------- Reglas de impresión ---------- */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .sheets-container {
+        padding: 0;
+        gap: 0;
+      }
+      .a4-sheet {
+        box-shadow: none;
+        border-radius: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="controls-bar no-print">
+    <div class="controls-left">
+      <a class="back-link" href="./index.html">← Volver al juego</a>
+      <div class="controls-title">
+        <h1>🖨️ Cartones Imprimibles 5×5 — Hitster Bingo</h1>
+        <p>2 cartones tamaño A5 por cada folio A4 · Todos únicos y 100% equilibrados en filas, columnas y diagonales</p>
+      </div>
+    </div>
+
+    <div class="controls-form">
+      <label class="ctrl-group">
+        Cartones:
+        <select id="selCount">
+          <option value="6">6 cartones (3 hojas)</option>
+          <option value="8" selected>8 cartones (4 hojas)</option>
+          <option value="10">10 cartones (5 hojas)</option>
+          <option value="12">12 cartones (6 hojas)</option>
+          <option value="16">16 cartones (8 hojas)</option>
+        </select>
+      </label>
+
+      <label class="ctrl-group">
+        Estilo:
+        <select id="selTheme">
+          <option value="light" selected>Claro (Ahorro tinta)</option>
+          <option value="dark">Disco Oscuro</option>
+        </select>
+      </label>
+
+      <label class="ctrl-group">
+        <input type="checkbox" id="chkFreeCenter" />
+        Centro ⭐ libre
+      </label>
+
+      <label class="ctrl-group">
+        <input type="checkbox" id="chkRules" checked />
+        Incluir hoja de reglas
+      </label>
+
+      <button class="btn-action btn-shuffle" id="btnShuffle">🔄 Mezclar nuevos</button>
+      <button class="btn-action btn-print" id="btnPrint">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+  </header>
+
+  <div class="print-tip-banner no-print">
+    💡 <strong>Consejo de impresión:</strong> Imprime en <strong>cartulina de 250–300g</strong> (escala 100%, activar «Gráficos de fondo» si tu navegador lo pregunta), corta por la línea de puntos y <strong>plastifica cada cartón</strong> para usarlos con rotuladores borrables de pizarra blanca (o con fichas impresas en 3D).
+  </div>
+
+  <main class="sheets-container" id="sheetsContainer"></main>
+
+  <script src="./songs.js"></script>
+  <script>
+    (() => {
+      const CATEGORIES = window.HITSTER_CATEGORIES;
+      const container = document.getElementById('sheetsContainer');
+      const selCount = document.getElementById('selCount');
+      const selTheme = document.getElementById('selTheme');
+      const chkFreeCenter = document.getElementById('chkFreeCenter');
+      const chkRules = document.getElementById('chkRules');
+      const btnShuffle = document.getElementById('btnShuffle');
+      const btnPrint = document.getElementById('btnPrint');
+
+      // Permutación Fisher-Yates
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Genera un cuadrado latino doblemente diagonal 5x5:
+      // Cada fila, cada columna y AMBAS diagonales contienen exactamente los 5 colores una sola vez.
+      function generateBalancedGrid() {
+        const colorOrder = shuffle([0, 1, 2, 3, 4]);
+        const step = Math.random() < 0.5 ? 2 : 3;
+        const rowShift = Math.floor(Math.random() * 5);
+        const colShift = Math.floor(Math.random() * 5);
+        const flipH = Math.random() < 0.5;
+        const flipV = Math.random() < 0.5;
+
+        const grid = [];
+        for (let r = 0; r < 5; r++) {
+          const rr = flipV ? 4 - r : r;
+          const row = [];
+          for (let c = 0; c < 5; c++) {
+            const cc = flipH ? 4 - c : c;
+            const idx = (((rr + rowShift) + step * (cc + colShift)) % 5 + 5) % 5;
+            row.push(colorOrder[idx]);
+          }
+          grid.push(row);
+        }
+        return grid;
+      }
+
+      function generateUniqueCards(count) {
+        const seen = new Set();
+        const cards = [];
+        let guard = 0;
+        while (cards.length < count && guard < 2000) {
+          guard++;
+          const grid = generateBalancedGrid();
+          const sig = grid.flat().join('');
+          if (!seen.has(sig)) {
+            seen.add(sig);
+            cards.push(grid);
+          }
+        }
+        return cards;
+      }
+
+      function renderCardHtml(grid, cardIndex, freeCenter) {
+        const numStr = String(cardIndex + 1).padStart(2, '0');
+        let cellsHtml = '';
+
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (freeCenter && r === 2 && c === 2) {
+              cellsHtml += `
+                <div class="cell free-cell">
+                  <span class="free-star">⭐</span>
+                  <span class="free-label">LIBRE</span>
+                </div>
+              `;
+            } else {
+              const cat = CATEGORIES[grid[r][c]];
+              cellsHtml += `
+                <div class="cell" style="--c-hex:${cat.hex}; --c-light:${cat.lightHex};">
+                  <span class="cell-icon">${cat.icon}</span>
+                  <span class="cell-center-guide"></span>
+                  <span class="cell-dot"></span>
+                </div>
+              `;
+            }
+          }
+        }
+
+        const miniLegendRows = CATEGORIES.map(
+          (cat) => `
+            <div class="mini-key-row">
+              <span class="mini-swatch" style="background:${cat.hex}"></span>
+              <span><strong>${cat.name}:</strong> ${cat.sideA.short} / <em>${cat.sideB.short}</em></span>
+            </div>
+          `
+        ).join('');
+
+        return `
+          <article class="bingo-card">
+            <div class="card-header">
+              <div class="card-brand">
+                <span>🪩 HITSTER BINGO</span>
+                <span class="card-brand-pill">5×5</span>
+              </div>
+              <div class="card-player-field">
+                <span>Jugador:</span>
+                <span class="name-line"></span>
+              </div>
+              <span class="card-number">CARTÓN #${numStr}</span>
+            </div>
+
+            <div class="grid-5x5">${cellsHtml}</div>
+
+            <div class="card-side-col">
+              <div class="answer-box">
+                <div class="answer-box-title">✏️ Tu respuesta secreta</div>
+                <div class="answer-lines">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="answer-box-foot">Escribe antes de que acabe el tiempo</div>
+              </div>
+
+              <div class="mini-key">
+                <div class="mini-key-title">Cara A / Cara B (Expertos)</div>
+                ${miniLegendRows}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderRulesSheet(themeClass) {
+        const rowsA = CATEGORIES.map(
+          (cat) => `
+            <div class="cat-rule-row" style="--c-hex:${cat.hex}; --c-light:${cat.lightHex};">
+              <div style="font-size:16pt">${cat.icon}</div>
+              <div>
+                <strong>${cat.name.toUpperCase()} — ${cat.sideA.title}</strong>
+                <span>${cat.sideA.prompt}</span>
+              </div>
+            </div>
+          `
+        ).join('');
+
+        const rowsB = CATEGORIES.map(
+          (cat) => `
+            <div class="cat-rule-row" style="--c-hex:${cat.hex}; --c-light:${cat.lightHex};">
+              <div style="font-size:16pt">${cat.icon}</div>
+              <div>
+                <strong>${cat.name.toUpperCase()} — ${cat.sideB.title}</strong>
+                <span>${cat.sideB.prompt}</span>
+              </div>
+            </div>
+          `
+        ).join('');
+
+        return `
+          <section class="a4-sheet rules-sheet ${themeClass}">
+            <div class="rules-header">
+              <h2>🪩 HITSTER BINGO — GUÍA DE MESA</h2>
+              <p>Coloca el iPad en el centro de la mesa, reparte un cartón 5×5 a cada jugador y ¡que empiece la fiesta!</p>
+            </div>
+
+            <div class="steps-grid">
+              <div class="step-box">
+                <span class="step-num">1 · GIRAR</span>
+                <h3>Sortea color</h3>
+                <p>Gira la bola de discoteca en el iPad para elegir la categoría de esta ronda.</p>
+              </div>
+              <div class="step-box">
+                <span class="step-num">2 · SONAR</span>
+                <h3>25 segundos</h3>
+                <p>Pulsa <strong>PLAY</strong>. Suena el temazo sin spoilers y empieza la cuenta atrás.</p>
+              </div>
+              <div class="step-box">
+                <span class="step-num">3 · ESCRIBIR</span>
+                <h3>En secreto</h3>
+                <p>Todos escriben su respuesta en el recuadro blanco de su cartón antes de la bocina.</p>
+              </div>
+              <div class="step-box">
+                <span class="step-num">4 · MARCAR</span>
+                <h3>¡Tacha color!</h3>
+                <p>Revela la solución. Quien acierte marca 1 casilla del <strong>color de la ronda</strong>.</p>
+              </div>
+            </div>
+
+            <div class="sides-compare">
+              <div class="side-table">
+                <div class="side-table-head head-a">CARA A · PRINCIPIANTES</div>
+                <div class="side-table-body">${rowsA}</div>
+              </div>
+              <div class="side-table">
+                <div class="side-table-head head-b">CARA B · EXPERTOS 🔥</div>
+                <div class="side-table-body">${rowsB}</div>
+              </div>
+            </div>
+
+            <div class="win-box">
+              <h3>🏆 ¿CÓMO SE GANA?</h3>
+              <p>
+                El primer jugador o equipo que complete una <strong>línea de 5 casillas</strong> —horizontal, vertical o diagonal— grita <strong>«¡BINGO!»</strong> y pulsa el botón de trofeo en el iPad.
+                Si varios completan línea en la misma ronda, se juega una ronda extra de desempate.
+              </p>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderAll() {
+        const count = parseInt(selCount.value, 10) || 8;
+        const themeClass = selTheme.value === 'dark' ? 'theme-dark' : 'theme-light';
+        const freeCenter = chkFreeCenter.checked;
+        const includeRules = chkRules.checked;
+
+        const cards = generateUniqueCards(count);
+        let html = '';
+
+        for (let i = 0; i < cards.length; i += 2) {
+          const card1 = renderCardHtml(cards[i], i, freeCenter);
+          const card2 = cards[i + 1] ? renderCardHtml(cards[i + 1], i + 1, freeCenter) : '';
+          html += `
+            <section class="a4-sheet ${themeClass}">
+              ${card1}
+              ${card2 ? '<div class="cut-line"></div>' + card2 : ''}
+            </section>
+          `;
+        }
+
+        if (includeRules) {
+          html += renderRulesSheet(themeClass);
+        }
+
+        container.innerHTML = html;
+      }
+
+      selCount.addEventListener('change', renderAll);
+      selTheme.addEventListener('change', renderAll);
+      chkFreeCenter.addEventListener('change', renderAll);
+      chkRules.addEventListener('change', renderAll);
+      btnShuffle.addEventListener('click', renderAll);
+      btnPrint.addEventListener('click', () => window.print());
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

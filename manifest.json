@@ -1,0 +1,19 @@
+{
+  "name": "HITSTER BINGO — Mesa Musical",
+  "short_name": "Hitster Bingo",
+  "description": "Juego de mesa musical Hitster Bingo optimizado para iPad sobre la mesa.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090714",
+  "theme_color": "#090714",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
