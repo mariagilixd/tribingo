@@ -18,6 +18,7 @@ Versión web instalable (PWA) de **Hitster Bingo** pensada para poner el **iPad 
 - `audio.js` — **Motor de audio híbrido**: reproduce previews automáticos de 30s (vía iTunes Search API sin cuentas ni login) + soporte para tus propios MP3 locales, carpeta en la nube (ej. Cloudflare R2) e importador de playlists CSV de Spotify (Exportify) / JSON.
 - `sfx.js` — Efectos de sonido sintetizados (ticks de ruleta, cuenta atrás, bocina, revelado y fanfarria de Bingo).
 - `cartones.html` — Generador imprimible en A4 (**2 cartones A5 por hoja**) de cartones 5×5 únicos y matemáticamente equilibrados (todas las filas, columnas y diagonales tienen los 5 colores) + hoja final de reglas.
+- `carton-movil.html` y `qrcode.min.js` — **Cartón digital 5×5 interactivo para el móvil** y generador QR local offline: los jugadores escanean el botón **📱 QR Móvil** del iPad, reciben un cartón único equilibrado, escriben/ocultan su respuesta secreta, van tachando casillas con vibración y detecta **¡BINGO!** automáticamente.
 - `manifest.json`, `sw.js`, `assets/icon.svg` — Configuración PWA para pantalla completa en iPad.
 
 ---
@@ -33,6 +34,13 @@ Versión web instalable (PWA) de **Hitster Bingo** pensada para poner el **iPad 
 4. Pulsa el botón **Compartir** (cuadrado con flecha arriba) → **«Añadir a pantalla de inicio»** para jugarlo a pantalla completa como una app nativa.
 
 > 💡 **Para tenerlo siempre online sin depender del Mac:** sube esta carpeta tal cual a **GitHub Pages**, **Cloudflare Pages** o **Netlify Drop** (todos gratuitos con HTTPS, lo que además activa al 100% la PWA offline en iPad).
+
+---
+
+## 📱 Cartón en el móvil sin papel (QR)
+1. En el iPad pulsa el botón **📱 QR Móvil** de la barra superior (puedes activar la casilla central ⭐ libre si queréis).
+2. Cada jugador escanea el QR con la cámara de su móvil y abre `carton-movil.html` al instante.
+3. Cada móvil genera un **cartón 5×5 único y equilibrado** que se guarda solo aunque se bloquee la pantalla, incluye bloque para escribir y **ocultar la respuesta secreta**, avisa cuando estás **a 1 de BINGO** y celebra con confeti al completar una línea.
 
 ---
 

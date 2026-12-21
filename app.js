@@ -45,6 +45,7 @@
     btnSideB: document.getElementById('btnSideB'),
     btnMirror: document.getElementById('btnMirror'),
     btnBingo: document.getElementById('btnBingo'),
+    btnQrMobile: document.getElementById('btnQrMobile'),
     btnSettings: document.getElementById('btnSettings'),
     mirrorBar: document.getElementById('mirrorBar'),
     mirrorContent: document.getElementById('mirrorContent'),
@@ -88,6 +89,13 @@
     bingoOverlay: document.getElementById('bingoOverlay'),
     btnCloseBingo: document.getElementById('btnCloseBingo'),
     btnNewGameAfterBingo: document.getElementById('btnNewGameAfterBingo'),
+    qrOverlay: document.getElementById('qrOverlay'),
+    qrCodeBox: document.getElementById('qrCodeBox'),
+    chkQrFreeCenter: document.getElementById('chkQrFreeCenter'),
+    qrUrlText: document.getElementById('qrUrlText'),
+    btnCopyQrUrl: document.getElementById('btnCopyQrUrl'),
+    btnOpenMobileCard: document.getElementById('btnOpenMobileCard'),
+    btnCloseQr: document.getElementById('btnCloseQr'),
     drawerBackdrop: document.getElementById('drawerBackdrop'),
     settingsDrawer: document.getElementById('settingsDrawer'),
     btnCloseDrawer: document.getElementById('btnCloseDrawer'),
@@ -943,6 +951,44 @@
     el.settingsDrawer.classList.remove('open');
   }
 
+  // ---------- Modal QR para Cartón en el Móvil ----------
+  function getMobileCardUrl() {
+    const baseUrl =
+      window.location.protocol === 'file:'
+        ? 'https://mariagilixd.github.io/hitster-bingo/carton-movil.html'
+        : new URL('./carton-movil.html', window.location.href).href;
+    const url = new URL(baseUrl);
+    url.searchParams.set('side', state.side);
+    if (el.chkQrFreeCenter && el.chkQrFreeCenter.checked) {
+      url.searchParams.set('free', '1');
+    }
+    return url.toString();
+  }
+
+  function renderQrCode() {
+    const url = getMobileCardUrl();
+    if (el.qrUrlText) el.qrUrlText.textContent = url;
+    if (el.btnOpenMobileCard) el.btnOpenMobileCard.href = url;
+    if (!el.qrCodeBox) return;
+    if (typeof window.qrcode !== 'function') {
+      el.qrCodeBox.textContent = 'No se pudo cargar el generador QR.';
+      return;
+    }
+    const qr = window.qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    el.qrCodeBox.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
+  }
+
+  function openQrModal() {
+    renderQrCode();
+    if (el.qrOverlay) el.qrOverlay.classList.remove('hidden');
+  }
+
+  function closeQrModal() {
+    if (el.qrOverlay) el.qrOverlay.classList.add('hidden');
+  }
+
   // ---------- Gesto táctil de girar la ruleta con el dedo ----------
   function setupWheelGesture() {
     let startX = 0;
@@ -1091,6 +1137,38 @@
       setPhase('idle');
       showToast('¡Nueva partida lista! 🪩');
     });
+
+    // QR Móvil
+    if (el.btnQrMobile) el.btnQrMobile.addEventListener('click', openQrModal);
+    if (el.btnCloseQr) el.btnCloseQr.addEventListener('click', closeQrModal);
+    if (el.chkQrFreeCenter) el.chkQrFreeCenter.addEventListener('change', renderQrCode);
+    if (el.qrOverlay) {
+      el.qrOverlay.addEventListener('click', (e) => {
+        if (e.target === el.qrOverlay) closeQrModal();
+      });
+    }
+    if (el.btnCopyQrUrl) {
+      el.btnCopyQrUrl.addEventListener('click', async () => {
+        const url = getMobileCardUrl();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('Enlace copiado 📋');
+        } catch (_) {
+          showToast('Copia manualmente el enlace de arriba');
+        }
+      });
+    }
 
     // Ajustes drawer
     el.btnSettings.addEventListener('click', openDrawer);

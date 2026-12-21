@@ -321,6 +321,16 @@ body.mirror-mode .mirror-bar.has-content {
   box-shadow: 0 4px 18px rgba(255, 199, 0, 0.35);
 }
 
+.icon-btn.qr-btn {
+  background: rgba(0, 194, 255, 0.16);
+  border-color: rgba(0, 194, 255, 0.48);
+  color: #d8f6ff;
+}
+
+.icon-btn.qr-btn:hover {
+  background: rgba(0, 194, 255, 0.28);
+}
+
 /* ---------- Escenario Central ---------- */
 .stage {
   display: flex;
@@ -892,6 +902,94 @@ body[data-state="playing"] .disco-main-label {
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* ---------- Modal QR Móvil ---------- */
+.qr-modal {
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #181334, #0f0b20);
+  border: 2px solid #00c2ff;
+  border-radius: 28px;
+  padding: 24px 22px 22px;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), 0 0 50px rgba(0, 194, 255, 0.28);
+  animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.qr-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+
+.qr-subtitle {
+  margin: -6px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.qr-box {
+  width: min(260px, 68vw);
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  color: #11111a;
+}
+
+.qr-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qr-toggle-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qr-url-pill {
+  width: 100%;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 8px 12px;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.qr-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qr-actions .ghost-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* ---------- Panel Lateral de Ajustes ---------- */

@@ -41,7 +41,7 @@
           <span class="brand-title">HITSTER <span class="brand-accent">BINGO</span></span>
         </div>
         <div class="deck-pill" id="deckPill" title="Canciones disponibles en el mazo">
-          <span id="remainingCount">110</span> canciones · Ronda <span id="roundCount">1</span>
+          <span id="remainingCount">390</span> canciones · Ronda <span id="roundCount">1</span>
         </div>
       </div>
 
@@ -66,6 +66,10 @@
         <button class="icon-btn bingo-btn" id="btnBingo" title="¡Alguien ha hecho Bingo!">
           <span>🏆</span>
           <span class="btn-label">¡BINGO!</span>
+        </button>
+        <button class="icon-btn qr-btn" id="btnQrMobile" title="Mostrar QR para jugar con cartón en el móvil">
+          <span>📱</span>
+          <span class="btn-label">QR Móvil</span>
         </button>
         <a class="icon-btn" href="./cartones.html" target="_blank" rel="noopener" title="Generar e imprimir cartones 5×5">
           <span>🖨️</span>
@@ -312,12 +316,34 @@
     </div>
   </aside>
 
+  <!-- Modal QR para Cartón Móvil -->
+  <div class="reveal-overlay hidden" id="qrOverlay" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-modal">
+      <h2 class="qr-title" id="qrModalTitle">📱 Cartón en tu móvil</h2>
+      <p class="qr-subtitle">
+        Escanea este QR con la cámara de tu móvil. Cada jugador recibirá un cartón 5×5 único para tachar en pantalla.
+      </p>
+      <div class="qr-box" id="qrCodeBox" aria-label="Código QR para abrir el cartón móvil"></div>
+      <label class="qr-toggle-row">
+        <span>Casilla central ⭐ libre (comodín)</span>
+        <input type="checkbox" id="chkQrFreeCenter" />
+      </label>
+      <div class="qr-url-pill" id="qrUrlText"></div>
+      <div class="qr-actions">
+        <button class="primary-btn small-primary" id="btnCopyQrUrl" type="button">📋 Copiar enlace</button>
+        <a class="ghost-btn" id="btnOpenMobileCard" href="./carton-movil.html" target="_blank" rel="noopener">Abrir cartón aquí</a>
+        <button class="ghost-btn" id="btnCloseQr" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notificaciones Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./songs.js"></script>
   <script src="./sfx.js"></script>
   <script src="./audio.js"></script>
+  <script src="./qrcode.min.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

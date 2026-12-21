@@ -1,8 +1,10 @@
-const CACHE_NAME = 'hitster-bingo-v2';
+const CACHE_NAME = 'hitster-bingo-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './cartones.html',
+  './carton-movil.html',
+  './qrcode.min.js',
   './styles.css',
   './app.js',
   './songs.js',
