@@ -1,7 +1,7 @@
 {
-  "name": "HITSTER BINGO — Mesa Musical",
-  "short_name": "Hitster Bingo",
-  "description": "Juego de mesa musical Hitster Bingo optimizado para iPad sobre la mesa.",
+  "name": "TRIBINGO — Bingo Musical de Mesa",
+  "short_name": "TRIBINGO",
+  "description": "Juego de mesa musical TRIBINGO optimizado para iPad sobre la mesa.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

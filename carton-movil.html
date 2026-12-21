@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Mi Cartón" />
   <meta name="theme-color" content="#090714" />
-  <title>HITSTER BINGO — Cartón Móvil 5×5</title>
+  <title>TRIBINGO — Cartón Móvil 5×5</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -662,7 +662,7 @@
   <div class="mobile-shell">
     <header class="top-bar">
       <div class="brand-col">
-        <span class="brand-title">🪩 HITSTER <span class="brand-accent">BINGO</span></span>
+        <span class="brand-title">🪩 TRI<span class="brand-accent">BINGO</span></span>
         <span class="card-code" id="cardCode">#----</span>
       </div>
       <div class="top-btns">
@@ -681,7 +681,7 @@
     </div>
 
     <div class="grid-wrap">
-      <div class="grid-5x5" id="gridContainer" role="grid" aria-label="Cartón de Hitster Bingo 5 por 5"></div>
+      <div class="grid-5x5" id="gridContainer" role="grid" aria-label="Cartón de TRIBINGO 5 por 5"></div>
     </div>
 
     <section class="scratchpad" aria-label="Zona de respuesta secreta">
@@ -732,8 +732,8 @@
   <script src="./sfx.js"></script>
   <script>
     (() => {
-      const CATEGORIES = window.HITSTER_CATEGORIES;
-      const STORAGE_KEY = 'hitster_mobile_card_v1';
+      const CATEGORIES = window.TRIBINGO_CATEGORIES;
+      const STORAGE_KEY = 'tribingo_mobile_card_v1';
 
       // Líneas ganadoras: 5 filas + 5 columnas + 2 diagonales = 12
       const WIN_LINES = [
@@ -1058,9 +1058,9 @@
 
       function toggleCell(idx) {
         if (state.freeCenter && idx === 12) return;
-        if (window.HitsterSFX) {
-          window.HitsterSFX.setEnabled(state.soundOn);
-          window.HitsterSFX.unlock();
+        if (window.TribingoSFX) {
+          window.TribingoSFX.setEnabled(state.soundOn);
+          window.TribingoSFX.unlock();
         }
 
         const pos = state.marks.indexOf(idx);
@@ -1073,8 +1073,8 @@
             navigator.vibrate(marking ? 18 : 10);
           } catch (_) {}
         }
-        if (window.HitsterSFX && state.soundOn) {
-          window.HitsterSFX.playTick(marking ? 1.15 : 0.72);
+        if (window.TribingoSFX && state.soundOn) {
+          window.TribingoSFX.playTick(marking ? 1.15 : 0.72);
         }
 
         const { winningLines } = computeLines();
@@ -1084,8 +1084,8 @@
 
         if (hasBingoNow && !state.hadBingo) {
           state.hadBingo = true;
-          if (window.HitsterSFX && state.soundOn) {
-            window.HitsterSFX.playBingoFanfare();
+          if (window.TribingoSFX && state.soundOn) {
+            window.TribingoSFX.playBingoFanfare();
           }
           launchConfetti();
           showBingoModal();
@@ -1124,7 +1124,7 @@
 
       el.btnSound.addEventListener('click', () => {
         state.soundOn = !state.soundOn;
-        if (window.HitsterSFX) window.HitsterSFX.setEnabled(state.soundOn);
+        if (window.TribingoSFX) window.TribingoSFX.setEnabled(state.soundOn);
         el.btnSound.textContent = state.soundOn ? '🔊' : '🔇';
         saveState();
       });
@@ -1169,7 +1169,7 @@
 
       // Inicialización
       loadInitialState();
-      if (window.HitsterSFX) window.HitsterSFX.setEnabled(state.soundOn);
+      if (window.TribingoSFX) window.TribingoSFX.setEnabled(state.soundOn);
       renderLegend();
       renderGrid();
       applyPrivacy();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hitster-bingo-v4';
+const CACHE_NAME = 'tribingo-v1';
 const CORE_ASSETS = [
   './',
   './index.html',

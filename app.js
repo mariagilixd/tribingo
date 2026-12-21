@@ -1,11 +1,11 @@
 // ============================================================
-// HITSTER BINGO — Lógica principal de mesa para iPad
+// TRIBINGO — Lógica principal de mesa para iPad
 // ============================================================
 
 (() => {
-  const CATEGORIES = window.HITSTER_CATEGORIES;
-  const PACKS = window.HITSTER_PACKS;
-  const STORAGE_KEY = 'hitster_bingo_state_v1';
+  const CATEGORIES = window.TRIBINGO_CATEGORIES;
+  const PACKS = window.TRIBINGO_PACKS;
+  const STORAGE_KEY = 'tribingo_state_v1';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // r=98 -> 615.75
 
   // ---------- Estado de la aplicación ----------
@@ -488,7 +488,7 @@
     const maxAttempts = Math.min(6, candidates.length);
     for (let i = 0; i < maxAttempts; i++) {
       const candidate = candidates[i];
-      const resolved = await window.HitsterAudio.resolveSong(candidate);
+      const resolved = await window.TribingoAudio.resolveSong(candidate);
       if (resolved && resolved.url) {
         state.currentSong = candidate;
         state.currentResolved = resolved;
@@ -518,10 +518,10 @@
   function spinWheel(extraVelocity = 0) {
     if (state.phase === 'spinning' || state.phase === 'playing') return;
 
-    window.HitsterSFX.unlock();
-    window.HitsterAudio.unlock();
+    window.TribingoSFX.unlock();
+    window.TribingoAudio.unlock();
     requestWakeLock();
-    window.HitsterAudio.stopImmediate();
+    window.TribingoAudio.stopImmediate();
 
     setPhase('spinning');
 
@@ -558,7 +558,7 @@
       const currentSliceCrossing = Math.floor((current + sliceAngle / 2) / sliceAngle);
       if (currentSliceCrossing !== lastSliceCrossing) {
         lastSliceCrossing = currentSliceCrossing;
-        window.HitsterSFX.playTick(0.92 + (1 - t) * 0.28);
+        window.TribingoSFX.playTick(0.92 + (1 - t) * 0.28);
         el.wheelPointer.classList.add('tick-bounce');
         setTimeout(() => el.wheelPointer.classList.remove('tick-bounce'), 70);
       }
@@ -567,7 +567,7 @@
         spinAnimId = requestAnimationFrame(step);
       } else {
         state.currentCategory = CATEGORIES[targetIdx];
-        window.HitsterSFX.playLand();
+        window.TribingoSFX.playLand();
         setPhase('category_ready');
         songPromise.catch(() => {});
       }
@@ -579,8 +579,8 @@
   // ---------- Reproducción + Temporizador de 25s ----------
   async function startRoundPlayback() {
     if (state.phase !== 'category_ready') return;
-    window.HitsterSFX.unlock();
-    window.HitsterAudio.unlock();
+    window.TribingoSFX.unlock();
+    window.TribingoAudio.unlock();
 
     if (state.resolvingSong) {
       showToast('Un segundo, cargando la canción…', 1500);
@@ -598,7 +598,7 @@
     setPhase('playing');
 
     try {
-      await window.HitsterAudio.playResolved(state.currentResolved, {
+      await window.TribingoAudio.playResolved(state.currentResolved, {
         onError: () => {
           showToast('Error al reproducir esta canción. Cambiando a otra…');
           stopTimer();
@@ -645,9 +645,9 @@
       if (ceilSec < lastWholeSecond && ceilSec > 0) {
         lastWholeSecond = ceilSec;
         if (ceilSec <= 5) {
-          window.HitsterSFX.playCountdownTick(true);
+          window.TribingoSFX.playCountdownTick(true);
         } else if (ceilSec <= 10) {
-          window.HitsterSFX.playCountdownTick(false);
+          window.TribingoSFX.playCountdownTick(false);
         }
       }
 
@@ -671,8 +671,8 @@
 
   function onTimeUp() {
     stopTimer();
-    window.HitsterAudio.fadeOutAndStop(650);
-    window.HitsterSFX.playBuzzer();
+    window.TribingoAudio.fadeOutAndStop(650);
+    window.TribingoSFX.playBuzzer();
     setPhase('time_up');
   }
 
@@ -681,7 +681,7 @@
     if (!state.paused) {
       state.paused = true;
       stopTimer();
-      window.HitsterAudio.stopImmediate();
+      window.TribingoAudio.stopImmediate();
       el.discoSubLabel.textContent = 'Pausado';
       el.btnPauseResume.textContent = '▶ Seguir';
     } else {
@@ -689,7 +689,7 @@
       el.discoSubLabel.textContent = '¡A escribir!';
       el.btnPauseResume.textContent = '⏸ Pausar';
       if (state.currentResolved) {
-        window.HitsterAudio.playResolved(state.currentResolved).catch(() => {});
+        window.TribingoAudio.playResolved(state.currentResolved).catch(() => {});
       }
       startTimerLoop();
     }
@@ -698,8 +698,8 @@
   // ---------- Revelado de Respuesta ----------
   function showRevealModal() {
     stopTimer();
-    window.HitsterAudio.fadeOutAndStop(450);
-    window.HitsterSFX.playReveal();
+    window.TribingoAudio.fadeOutAndStop(450);
+    window.TribingoSFX.playReveal();
 
     const song = state.currentSong;
     const cat = state.currentCategory;
@@ -742,7 +742,7 @@
   }
 
   function nextRound() {
-    window.HitsterAudio.stopImmediate();
+    window.TribingoAudio.stopImmediate();
     state.roundNumber++;
     saveState();
     updateDeckStats();
@@ -955,7 +955,7 @@
   function getMobileCardUrl() {
     const baseUrl =
       window.location.protocol === 'file:'
-        ? 'https://mariagilixd.github.io/hitster-bingo/carton-movil.html'
+        ? 'https://mariagilixd.github.io/tribingo/carton-movil.html'
         : new URL('./carton-movil.html', window.location.href).href;
     const url = new URL(baseUrl);
     url.searchParams.set('side', state.side);
@@ -1073,17 +1073,17 @@
 
     el.btnReplayClip.addEventListener('click', () => {
       if (!state.currentResolved) return;
-      window.HitsterAudio.playResolved(state.currentResolved).catch(() => {});
+      window.TribingoAudio.playResolved(state.currentResolved).catch(() => {});
       showToast('Escuchando de nuevo… 🔊', 2000);
     });
 
     el.btnListenAgainReveal.addEventListener('click', () => {
       if (!state.currentResolved) return;
-      if (window.HitsterAudio.isPlaying()) {
-        window.HitsterAudio.stopImmediate();
+      if (window.TribingoAudio.isPlaying()) {
+        window.TribingoAudio.stopImmediate();
         el.btnListenAgainReveal.textContent = '🔊 Volver a oír';
       } else {
-        window.HitsterAudio.playResolved(state.currentResolved, {
+        window.TribingoAudio.playResolved(state.currentResolved, {
           onEnded: () => (el.btnListenAgainReveal.textContent = '🔊 Volver a oír')
         }).catch(() => {});
         el.btnListenAgainReveal.textContent = '⏹ Parar audio';
@@ -1117,10 +1117,10 @@
 
     // ¡BINGO!
     el.btnBingo.addEventListener('click', () => {
-      window.HitsterSFX.unlock();
-      window.HitsterAudio.stopImmediate();
+      window.TribingoSFX.unlock();
+      window.TribingoAudio.stopImmediate();
       stopTimer();
-      window.HitsterSFX.playBingoFanfare();
+      window.TribingoSFX.playBingoFanfare();
       launchConfetti();
       el.bingoOverlay.classList.remove('hidden');
     });
@@ -1213,7 +1213,7 @@
 
     el.chkSfx.addEventListener('change', () => {
       state.sfxEnabled = el.chkSfx.checked;
-      window.HitsterSFX.setEnabled(state.sfxEnabled);
+      window.TribingoSFX.setEnabled(state.sfxEnabled);
       saveState();
     });
 
@@ -1221,7 +1221,7 @@
     el.inputLocalMp3.addEventListener('change', () => {
       const files = el.inputLocalMp3.files;
       if (!files || !files.length) return;
-      const { added, parsedSongs } = window.HitsterAudio.registerLocalFiles(files);
+      const { added, parsedSongs } = window.TribingoAudio.registerLocalFiles(files);
       if (parsedSongs.length > 0) {
         state.customSongs = [...state.customSongs, ...parsedSongs];
         if (!state.activePacks.includes('custom')) state.activePacks.push('custom');
@@ -1248,7 +1248,7 @@
     // URL base nube
     el.btnSaveCloudBase.addEventListener('click', () => {
       state.cloudBaseUrl = el.inputCloudBase.value.trim();
-      window.HitsterAudio.setCloudBaseUrl(state.cloudBaseUrl);
+      window.TribingoAudio.setCloudBaseUrl(state.cloudBaseUrl);
       saveState();
       showToast('URL base de nube guardada ☁️');
     });
@@ -1281,8 +1281,8 @@
   // ---------- Inicialización ----------
   function init() {
     loadState();
-    window.HitsterSFX.setEnabled(state.sfxEnabled);
-    window.HitsterAudio.setCloudBaseUrl(state.cloudBaseUrl);
+    window.TribingoSFX.setEnabled(state.sfxEnabled);
+    window.TribingoAudio.setCloudBaseUrl(state.cloudBaseUrl);
 
     el.btnSideA.classList.toggle('active', state.side === 'A');
     el.btnSideB.classList.toggle('active', state.side === 'B');

@@ -1,8 +1,8 @@
 // ============================================================
-// HITSTER BINGO — Configuración de Categorías y Mazo Musical
+// TRIBINGO — Configuración de Categorías y Mazo Musical
 // ============================================================
 
-window.HITSTER_CATEGORIES = [
+window.TRIBINGO_CATEGORIES = [
   {
     id: 'pink',
     name: 'Rosa',
@@ -95,7 +95,7 @@ window.HITSTER_CATEGORIES = [
   }
 ];
 
-window.HITSTER_PACKS = [
+window.TRIBINGO_PACKS = [
   { id: 'fiesta_es', label: '🇪🇸 Pop y Clásicos Españoles', defaultOn: true },
   { id: 'verbena_rumba', label: '🎺 Verbena, Rumba y Guilty Pleasures', defaultOn: true },
   { id: 'latino', label: '💃 Latino, Salsa y Reggaetón', defaultOn: true },

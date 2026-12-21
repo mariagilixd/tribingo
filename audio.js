@@ -1,9 +1,9 @@
 // ============================================================
-// HITSTER BINGO — Motor de Audio Híbrido (MP3 Cloud/Local + iTunes Previews)
+// TRIBINGO — Motor de Audio Híbrido (MP3 Cloud/Local + iTunes/Deezer Previews)
 // Diseñado para funcionar sin CORS ni bloqueos de autoplay en Safari iPad.
 // ============================================================
 
-window.HitsterAudio = (() => {
+window.TribingoAudio = (() => {
   const player = new Audio();
   player.preload = 'auto';
   player.playsInline = true;
@@ -165,7 +165,7 @@ window.HitsterAudio = (() => {
     const data = await jsonpRequest(
       (cb) =>
         `https://itunes.apple.com/search?term=${encoded}&media=music&entity=song&limit=15&country=${country}&callback=${cb}`,
-      '__hitsterItunesCb_'
+      '__tribingoItunesCb_'
     );
     const results = (data && data.results) || [];
     return results
@@ -190,7 +190,7 @@ window.HitsterAudio = (() => {
     const data = await jsonpRequest(
       (cb) =>
         `https://api.deezer.com/search?q=${encoded}&limit=10&output=jsonp&callback=${cb}`,
-      '__hitsterDeezerCb_'
+      '__tribingoDeezerCb_'
     );
     const results = (data && data.data) || [];
     return results

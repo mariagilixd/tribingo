@@ -1,6 +1,6 @@
-# 🪩 HITSTER BINGO — Mesa Musical para iPad
+# 🪩 TRIBINGO — Bingo Musical de Mesa para iPad
 
-Versión web instalable (PWA) de **Hitster Bingo** pensada para poner el **iPad plano en el centro de la mesa** y jugar con amigos usando cartones 5×5 imprimibles.
+Versión web instalable (PWA) de **TRIBINGO** pensada para poner el **iPad plano en el centro de la mesa** y jugar con amigos usando cartones 5×5 imprimibles o en el móvil por QR.
 
 ## 📁 Archivos del proyecto
 - `index.html`, `styles.css`, `app.js` — App principal de mesa con ruleta de 5 categorías, bola de discoteca con temporizador de 25s, **Cara A (Principiantes)** / **Cara B (Expertos)**, **Modo 360° espejo** y celebración de **¡BINGO!**.

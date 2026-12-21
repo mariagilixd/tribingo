@@ -1,9 +1,9 @@
 // ============================================================
-// HITSTER BINGO — Efectos de sonido sintetizados (Web Audio)
+// TRIBINGO — Efectos de sonido sintetizados (Web Audio)
 // Sin archivos externos, latencia cero y 100% compatible iOS.
 // ============================================================
 
-window.HitsterSFX = (() => {
+window.TribingoSFX = (() => {
   let ctx = null;
   let enabled = true;
 
