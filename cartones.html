@@ -155,15 +155,13 @@
 
     .a4-sheet {
       width: 210mm;
-      height: 297mm;
+      min-height: 297mm;
       background: #ffffff;
       color: #11111a;
       border-radius: 6px;
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-      padding: 8mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 10mm 9mm;
+      display: block;
       position: relative;
       overflow: hidden;
     }
@@ -177,7 +175,7 @@
       width: 100%;
       border-top: 1.5px dashed #9ca3af;
       position: relative;
-      margin: 2mm 0;
+      margin: 4mm 0;
       height: 0;
     }
 
@@ -200,24 +198,27 @@
       color: #9ca3af;
     }
 
-    /* ---------- Cartón individual (tamaño aprox. A5 horizontal dentro del A4) ---------- */
+    /* ---------- Cartón individual (2 exactos por página A4) ---------- */
     .bingo-card {
       width: 100%;
-      height: 136mm;
+      height: 120mm;
       border: 2.2pt solid #171230;
       border-radius: 5mm;
-      padding: 4.5mm 5.5mm;
+      padding: 3.5mm 4.5mm;
       display: grid;
-      grid-template-columns: 1fr 64mm;
+      grid-template-columns: 100mm 1fr;
       grid-template-rows: auto 1fr;
-      gap: 3mm 5mm;
+      gap: 2.5mm 4mm;
       background: #ffffff;
       position: relative;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     .a4-sheet.theme-dark .bingo-card {
       background: #14102b;
       border-color: rgba(255, 255, 255, 0.25);
+      height: 118mm;
     }
 
     .card-header {
@@ -294,9 +295,9 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(5, 1fr);
-      gap: 2.2mm;
-      width: 112mm;
-      height: 112mm;
+      gap: 1.8mm;
+      width: 98mm;
+      height: 98mm;
       align-self: center;
       justify-self: center;
     }
@@ -318,25 +319,25 @@
     .cell-icon {
       position: absolute;
       top: 1.2mm;
-      left: 1.6mm;
-      font-size: 8.5pt;
+      left: 1.5mm;
+      font-size: 8pt;
       opacity: 0.72;
       line-height: 1;
     }
 
     .cell-dot {
       position: absolute;
-      bottom: 1.4mm;
-      right: 1.6mm;
-      width: 2.8mm;
-      height: 2.8mm;
+      bottom: 1.3mm;
+      right: 1.5mm;
+      width: 2.5mm;
+      height: 2.5mm;
       border-radius: 50%;
       background: var(--c-hex);
     }
 
     .cell-center-guide {
-      width: 12mm;
-      height: 12mm;
+      width: 10mm;
+      height: 10mm;
       border-radius: 50%;
       border: 1pt dashed color-mix(in srgb, var(--c-hex) 55%, transparent);
     }
@@ -416,7 +417,7 @@
     .answer-lines span {
       display: block;
       border-bottom: 1pt dotted #d1d5db;
-      height: 8mm;
+      height: 6.5mm;
     }
 
     .answer-box-foot {
@@ -430,10 +431,10 @@
       border-radius: 3mm;
       background: #f8fafc;
       border: 1pt solid #e2e8f0;
-      padding: 2.5mm 3mm;
+      padding: 2mm 2.8mm;
       display: flex;
       flex-direction: column;
-      gap: 1.4mm;
+      gap: 1.1mm;
     }
 
     .a4-sheet.theme-dark .mini-key {
@@ -442,7 +443,7 @@
     }
 
     .mini-key-title {
-      font-size: 7pt;
+      font-size: 6.8pt;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -458,7 +459,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 7pt;
+      font-size: 6.8pt;
       font-weight: 700;
       line-height: 1.15;
     }
@@ -472,15 +473,18 @@
 
     /* ---------- Hoja final de Reglas y Chuleta de Mesa ---------- */
     .rules-sheet {
-      padding: 12mm;
-      justify-content: flex-start;
-      gap: 7mm;
+      padding: 10mm 9mm;
+      display: block;
+    }
+
+    .rules-sheet > * + * {
+      margin-top: 5mm;
     }
 
     .rules-header {
       text-align: center;
-      border-bottom: 2.5pt solid #171230;
-      padding-bottom: 4mm;
+      border-bottom: 2.2pt solid #171230;
+      padding-bottom: 3mm;
     }
 
     .a4-sheet.theme-dark .rules-header {
@@ -489,14 +493,14 @@
 
     .rules-header h2 {
       margin: 0;
-      font-size: 22pt;
+      font-size: 19pt;
       font-weight: 900;
       letter-spacing: 0.04em;
     }
 
     .rules-header p {
-      margin: 2mm 0 0;
-      font-size: 10.5pt;
+      margin: 1.5mm 0 0;
+      font-size: 9.8pt;
       color: #4b5563;
       font-weight: 600;
     }
@@ -508,13 +512,13 @@
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4mm;
+      gap: 3mm;
     }
 
     .step-box {
       border: 1.5pt solid #e2e8f0;
-      border-radius: 4mm;
-      padding: 4mm;
+      border-radius: 3.5mm;
+      padding: 3.2mm;
       background: #f8fafc;
     }
 
@@ -528,10 +532,10 @@
       background: #171230;
       color: #ffffff;
       font-weight: 900;
-      font-size: 9pt;
-      padding: 2px 8px;
+      font-size: 8.2pt;
+      padding: 2px 7px;
       border-radius: 999px;
-      margin-bottom: 2mm;
+      margin-bottom: 1.6mm;
     }
 
     .a4-sheet.theme-dark .step-num {
@@ -539,14 +543,14 @@
     }
 
     .step-box h3 {
-      margin: 0 0 1.5mm;
-      font-size: 11pt;
+      margin: 0 0 1.2mm;
+      font-size: 10pt;
     }
 
     .step-box p {
       margin: 0;
-      font-size: 8.8pt;
-      line-height: 1.35;
+      font-size: 8.2pt;
+      line-height: 1.3;
       color: #374151;
     }
 
@@ -557,12 +561,13 @@
     .sides-compare {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6mm;
+      gap: 4.5mm;
+      align-items: start;
     }
 
     .side-table {
       border: 2pt solid #171230;
-      border-radius: 4.5mm;
+      border-radius: 4mm;
       overflow: hidden;
     }
 
@@ -571,10 +576,10 @@
     }
 
     .side-table-head {
-      padding: 3.5mm 4mm;
+      padding: 2.8mm 3.5mm;
       color: #ffffff;
       font-weight: 900;
-      font-size: 12pt;
+      font-size: 11pt;
       text-align: center;
     }
 
@@ -587,31 +592,31 @@
     }
 
     .side-table-body {
-      padding: 3.5mm 4mm;
+      padding: 3mm 3.5mm;
       display: flex;
       flex-direction: column;
-      gap: 3mm;
+      gap: 2.2mm;
     }
 
     .cat-rule-row {
       display: flex;
       align-items: center;
-      gap: 3mm;
-      padding: 2.5mm 3mm;
-      border-radius: 3mm;
-      border-left: 4.5pt solid var(--c-hex);
+      gap: 2.5mm;
+      padding: 2mm 2.5mm;
+      border-radius: 2.5mm;
+      border-left: 4pt solid var(--c-hex);
       background: var(--c-light);
       color: #11111a;
     }
 
     .cat-rule-row strong {
       display: block;
-      font-size: 10pt;
+      font-size: 9.2pt;
     }
 
     .cat-rule-row span {
       display: block;
-      font-size: 8.3pt;
+      font-size: 7.8pt;
       color: #374151;
     }
 
@@ -620,43 +625,63 @@
       background: #fffbeb;
       color: #1c1917;
       border-radius: 4mm;
-      padding: 4.5mm 6mm;
+      padding: 3.5mm 5mm;
       text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     .win-box h3 {
-      margin: 0 0 1.5mm;
-      font-size: 13pt;
+      margin: 0 0 1.2mm;
+      font-size: 11.8pt;
     }
 
     .win-box p {
       margin: 0;
-      font-size: 9.5pt;
-      line-height: 1.4;
+      font-size: 8.8pt;
+      line-height: 1.35;
     }
 
     /* ---------- Reglas de impresión ---------- */
     @page {
       size: A4 portrait;
-      margin: 0;
+      margin: 8mm;
     }
 
     @media print {
-      body {
-        background: #ffffff;
+      html, body {
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        background: #ffffff !important;
       }
       .no-print {
         display: none !important;
       }
       .sheets-container {
-        padding: 0;
-        gap: 0;
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
       .a4-sheet {
-        box-shadow: none;
-        border-radius: 0;
+        display: block !important;
+        width: 100% !important;
+        max-width: 194mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
         page-break-after: always;
         break-after: page;
+      }
+      .a4-sheet.theme-dark {
+        padding: 4mm !important;
       }
       .a4-sheet:last-child {
         page-break-after: auto;
@@ -711,7 +736,7 @@
   </header>
 
   <div class="print-tip-banner no-print">
-    💡 <strong>Consejo de impresión:</strong> Imprime en <strong>cartulina de 250–300g</strong> (escala 100%, activar «Gráficos de fondo» si tu navegador lo pregunta), corta por la línea de puntos y <strong>plastifica cada cartón</strong> para usarlos con rotuladores borrables de pizarra blanca (o con fichas impresas en 3D).
+    💡 <strong>Consejo de impresión:</strong> Imprime en <strong>cartulina de 250–300g</strong> (escala 100%). Activa <strong>«Gráficos de fondo»</strong> para ver los colores y desactiva <strong>«Encabezados y pies de página»</strong> para un acabado limpio. Después corta por la línea de puntos y <strong>plastifica cada cartón</strong> para usarlos con rotuladores borrables.
   </div>
 
   <main class="sheets-container" id="sheetsContainer"></main>
