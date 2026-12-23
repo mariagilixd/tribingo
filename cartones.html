@@ -175,7 +175,7 @@
       width: 100%;
       border-top: 1.5px dashed #9ca3af;
       position: relative;
-      margin: 4mm 0;
+      margin: 3.5mm 0;
       height: 0;
     }
 
@@ -201,16 +201,17 @@
     /* ---------- Cartón individual (2 exactos por página A4) ---------- */
     .bingo-card {
       width: 100%;
-      height: 120mm;
+      height: 109mm;
       border: 2.2pt solid #171230;
       border-radius: 5mm;
-      padding: 3.5mm 4.5mm;
+      padding: 3mm 4.5mm;
       display: grid;
-      grid-template-columns: 100mm 1fr;
+      grid-template-columns: 91mm 1fr;
       grid-template-rows: auto 1fr;
-      gap: 2.5mm 4mm;
+      gap: 2mm 4mm;
       background: #ffffff;
       position: relative;
+      overflow: hidden;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -218,7 +219,7 @@
     .a4-sheet.theme-dark .bingo-card {
       background: #14102b;
       border-color: rgba(255, 255, 255, 0.25);
-      height: 118mm;
+      height: 107mm;
     }
 
     .card-header {
@@ -227,7 +228,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1.5pt solid #e5e7eb;
-      padding-bottom: 2.2mm;
+      padding-bottom: 1.6mm;
     }
 
     .a4-sheet.theme-dark .card-header {
@@ -239,7 +240,7 @@
       align-items: center;
       gap: 7px;
       font-weight: 900;
-      font-size: 14pt;
+      font-size: 13pt;
       letter-spacing: 0.04em;
     }
 
@@ -295,9 +296,9 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(5, 1fr);
-      gap: 1.8mm;
-      width: 98mm;
-      height: 98mm;
+      gap: 1.6mm;
+      width: 89mm;
+      height: 89mm;
       align-self: center;
       justify-self: center;
     }
@@ -336,8 +337,8 @@
     }
 
     .cell-center-guide {
-      width: 10mm;
-      height: 10mm;
+      width: 9mm;
+      height: 9mm;
       border-radius: 50%;
       border: 1pt dashed color-mix(in srgb, var(--c-hex) 55%, transparent);
     }
@@ -375,8 +376,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 3mm;
+      gap: 2mm;
       height: 100%;
+      min-height: 0;
     }
 
     .answer-box {
@@ -384,11 +386,12 @@
       border: 2pt solid #171230;
       border-radius: 3.5mm;
       background: #ffffff;
-      padding: 2.8mm 3mm;
+      padding: 2mm 2.8mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       color: #11111a;
+      min-height: 0;
     }
 
     .a4-sheet.theme-dark .answer-box {
@@ -411,13 +414,13 @@
       display: flex;
       flex-direction: column;
       justify-content: space-evenly;
-      padding: 2mm 1mm;
+      padding: 1mm;
     }
 
     .answer-lines span {
       display: block;
       border-bottom: 1pt dotted #d1d5db;
-      height: 6.5mm;
+      height: 5mm;
     }
 
     .answer-box-foot {
@@ -431,10 +434,10 @@
       border-radius: 3mm;
       background: #f8fafc;
       border: 1pt solid #e2e8f0;
-      padding: 2mm 2.8mm;
+      padding: 1.6mm 2.5mm;
       display: flex;
       flex-direction: column;
-      gap: 1.1mm;
+      gap: 0.9mm;
     }
 
     .a4-sheet.theme-dark .mini-key {
@@ -459,7 +462,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 6.8pt;
+      font-size: 6.5pt;
       font-weight: 700;
       line-height: 1.15;
     }
