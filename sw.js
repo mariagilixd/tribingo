@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tribingo-v4';
+const CACHE_NAME = 'tribingo-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

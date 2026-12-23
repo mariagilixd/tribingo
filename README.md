@@ -3,8 +3,8 @@
 Versión web instalable (PWA) de **TRIBINGO** pensada para poner el **iPad plano en el centro de la mesa** y jugar con amigos usando cartones 5×5 imprimibles o en el móvil por QR.
 
 ## 📁 Archivos del proyecto
-- `index.html`, `styles.css`, `app.js` — App principal de mesa con ruleta de 5 categorías, bola de discoteca con temporizador de 25s, **Cara A (Principiantes)** / **Cara B (Expertos)**, **Modo 360° espejo** y celebración de **¡BINGO!**.
-- `songs.js` — Mazo completo de **390 temazos** repartidos en **10 packs activables** (con filtros rápidos *Todos / Fiesta ES / Internacional*):
+- `index.html`, `styles.css`, `app.js` — App principal de mesa con ruleta de 5 categorías, bola de discoteca con temporizador de 25s, **4 modos** (**Cara A Principiantes**, **Cara B Expertos**, **🧸 Modo Niños** y **⚡ Modo Jóvenes**), **Modo 360° espejo** y celebración de **¡BINGO!**.
+- `songs.js` — Mazo completo de **475 temazos** repartidos en **12 packs activables** (con filtros rápidos *Clásico / Niños / Jóvenes / Fiesta ES / Internacional*):
   - 🇪🇸 Pop y Clásicos Españoles (60)
   - 🎺 Verbena, Rumba y Guilty Pleasures (35)
   - 💃 Latino, Salsa y Reggaetón (40)
@@ -15,6 +15,8 @@ Versión web instalable (PWA) de **TRIBINGO** pensada para poner el **iPad plano
   - 🔥 Hip-Hop, Rap y R&B (30)
   - 🎬 Cine, Series, Anime y Disney (35)
   - 📻 Clásicos de Oro 50s, 60s y 70s (30)
+  - 🧸 Modo Niños: Disney y Peques (40) *(desactivado por defecto en Cara A/B, se activa automáticamente con el botón 🧸 Niños)*
+  - ⚡ Modo Jóvenes: Virales y Urbano Actual (45)
 - `audio.js` — **Motor de audio híbrido**: reproduce previews automáticos de 30s (vía iTunes Search API sin cuentas ni login) + soporte para tus propios MP3 locales, carpeta en la nube (ej. Cloudflare R2) e importador de playlists CSV de Spotify (Exportify) / JSON.
 - `sfx.js` — Efectos de sonido sintetizados (ticks de ruleta, cuenta atrás, bocina, revelado y fanfarria de Bingo).
 - `cartones.html` — Generador imprimible en A4 (**2 cartones A5 por hoja**) de cartones 5×5 únicos y matemáticamente equilibrados (todas las filas, columnas y diagonales tienen los 5 colores) + hoja final de reglas.

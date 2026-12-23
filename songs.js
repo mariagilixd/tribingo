@@ -19,6 +19,16 @@ window.TRIBINGO_CATEGORIES = [
       title: 'Artista o Grupo',
       short: 'Artista / Grupo',
       prompt: '¿Quién canta esta canción?'
+    },
+    sideK: {
+      title: '¿Uno o varios?',
+      short: '¿Uno o varios?',
+      prompt: '¿Canta una sola persona o cantan varios?'
+    },
+    sideJ: {
+      title: 'Artista o Grupo',
+      short: 'Artista / Grupo',
+      prompt: '¿Quién canta este temazo?'
     }
   },
   {
@@ -37,6 +47,16 @@ window.TRIBINGO_CATEGORIES = [
       title: 'Año exacto',
       short: 'Año Exacto',
       prompt: '¿En qué año exacto se publicó?'
+    },
+    sideK: {
+      title: '¿Español o Inglés?',
+      short: '¿ES o Inglés?',
+      prompt: '¿En qué idioma cantan esta canción?'
+    },
+    sideJ: {
+      title: '¿Antes o después del 2022?',
+      short: '< 2022 / ≥ 2022',
+      prompt: '¿Salió en 2021 o antes, o del 2022 en adelante?'
     }
   },
   {
@@ -55,6 +75,16 @@ window.TRIBINGO_CATEGORIES = [
       title: 'Margen ±2 años',
       short: 'Año (±2 años)',
       prompt: 'Acierta el año con un margen de ±2 años'
+    },
+    sideK: {
+      title: 'Peli o Artista',
+      short: 'Peli / Artista',
+      prompt: '¿De qué película es o quién la canta?'
+    },
+    sideJ: {
+      title: 'Año (±1 año)',
+      short: 'Año (±1 año)',
+      prompt: 'Acierta el año con un margen de ±1 año'
     }
   },
   {
@@ -73,6 +103,16 @@ window.TRIBINGO_CATEGORIES = [
       title: 'Década',
       short: 'Década (80s, 90s…)',
       prompt: '¿En qué década se publicó?'
+    },
+    sideK: {
+      title: '¡Canta o baila!',
+      short: '¡Canta / Baila!',
+      prompt: 'Canta un trocito, tararea o haz el baile antes de acabar el tiempo'
+    },
+    sideJ: {
+      title: '¿Solista o Colaboración?',
+      short: '¿Solo o Collab?',
+      prompt: '¿La canta un solista o es colaboración / grupo?'
     }
   },
   {
@@ -91,6 +131,16 @@ window.TRIBINGO_CATEGORIES = [
       title: 'Título de la canción',
       short: 'Título Exacto',
       prompt: '¿Cuál es el título de este temazo?'
+    },
+    sideK: {
+      title: 'Título de la canción',
+      short: '¿Cómo se llama?',
+      prompt: '¿Cómo se llama esta canción?'
+    },
+    sideJ: {
+      title: 'Título de la canción',
+      short: 'Título Exacto',
+      prompt: '¿Cómo se llama este temazo?'
     }
   }
 ];
@@ -106,6 +156,8 @@ window.TRIBINGO_PACKS = [
   { id: 'hiphop_rnb', label: '🔥 Hip-Hop, Rap y R&B', defaultOn: true },
   { id: 'cine_disney', label: '🎬 Cine, Series, Anime y Disney', defaultOn: true },
   { id: 'clasicos_oro', label: '📻 Clásicos de Oro (50s, 60s y 70s)', defaultOn: true },
+  { id: 'ninos', label: '🧸 Modo Niños (Disney y Peques)', defaultOn: false },
+  { id: 'jovenes', label: '⚡ Modo Jóvenes (Virales y Urbano Actual)', defaultOn: true },
   { id: 'custom', label: '✨ Mis Canciones Importadas', defaultOn: true }
 ];
 
@@ -520,5 +572,94 @@ window.DEFAULT_SONGS = [
   { id: 'oro-27', title: 'Vivir Así Es Morir de Amor', artist: 'Camilo Sesto', year: 1978, type: 'solo', pack: 'clasicos_oro' },
   { id: 'oro-28', title: 'Hey!', artist: 'Julio Iglesias', year: 1980, type: 'solo', pack: 'clasicos_oro' },
   { id: 'oro-29', title: 'Amor Eterno', artist: 'Rocío Dúrcal', year: 1984, type: 'solo', pack: 'clasicos_oro' },
-  { id: 'oro-30', title: 'Borriquito', artist: 'Peret', year: 1971, type: 'solo', pack: 'clasicos_oro' }
+  { id: 'oro-30', title: 'Borriquito', artist: 'Peret', year: 1971, type: 'solo', pack: 'clasicos_oro' },
+
+  // ============ 🧸 MODO NIÑOS — DISNEY Y PEQUES (40) ============
+  { id: 'kid-01', title: 'Soy Una Taza', artist: 'Cantajuego', year: 2008, type: 'group', lang: 'es', pack: 'ninos' },
+  { id: 'kid-02', title: 'Baby Shark', artist: 'Pinkfong', year: 2016, type: 'group', lang: 'en', pack: 'ninos' },
+  { id: 'kid-03', title: 'Chuchuá', artist: 'Cantajuego', year: 2007, type: 'group', lang: 'es', searchQuery: 'Chuchua Cantajuego', pack: 'ninos' },
+  { id: 'kid-04', title: 'El Baile del Sapito', artist: 'Belinda', year: 2002, type: 'solo', lang: 'es', note: 'Cómplices al Rescate', searchQuery: 'El Baile del Sapito', pack: 'ninos' },
+  { id: 'kid-05', title: 'Qué Hay Más Allá', artist: 'María Parrado', year: 2016, type: 'solo', lang: 'es', note: 'Vaiana (Moana)', searchQuery: 'Que Hay Mas Alla Vaiana Maria Parrado', pack: 'ninos' },
+  { id: 'kid-06', title: 'De Nada', artist: 'Vaiana', year: 2016, type: 'solo', lang: 'es', note: 'Disney · Vaiana', searchQuery: 'De Nada Vaiana', pack: 'ninos' },
+  { id: 'kid-07', title: 'Mucho Más Allá', artist: 'Gisela', year: 2019, type: 'solo', lang: 'es', note: 'Frozen II', searchQuery: 'Mucho Mas Alla Frozen 2 Gisela', pack: 'ninos' },
+  { id: 'kid-08', title: 'Hazme un Muñeco de Nieve', artist: 'Frozen', year: 2013, type: 'solo', lang: 'es', note: 'Disney · Frozen', searchQuery: 'Hazme un Muneco de Nieve Frozen', pack: 'ninos' },
+  { id: 'kid-09', title: 'La Puerta Hacia el Amor', artist: 'Frozen', year: 2013, type: 'group', lang: 'es', note: 'Disney · Frozen (Dúo)', searchQuery: 'La Puerta Hacia el Amor Frozen', pack: 'ninos' },
+  { id: 'kid-10', title: 'Un Poco Loco', artist: 'Coco', year: 2017, type: 'group', lang: 'es', note: 'Disney/Pixar · Coco (Dúo)', searchQuery: 'Un Poco Loco Coco', pack: 'ninos' },
+  { id: 'kid-11', title: 'Voy a Ser Rey León', artist: 'El Rey León', year: 1994, type: 'group', lang: 'es', note: 'Disney · El Rey León', searchQuery: 'Voy a Ser Rey Leon', pack: 'ninos' },
+  { id: 'kid-12', title: 'Busca lo Más Vital', artist: 'El Libro de la Selva', year: 1967, type: 'solo', lang: 'es', note: 'Disney · El Libro de la Selva', searchQuery: 'Busca lo Mas Vital El Libro de la Selva', pack: 'ninos' },
+  { id: 'kid-13', title: '¡Qué Festín!', artist: 'La Bella y la Bestia', year: 1991, type: 'group', lang: 'es', note: 'Disney · La Bella y la Bestia', searchQuery: 'Que Festin La Bella y la Bestia', pack: 'ninos' },
+  { id: 'kid-14', title: 'Bella y Bestia Son', artist: 'La Bella y la Bestia', year: 1991, type: 'solo', lang: 'es', note: 'Disney · La Bella y la Bestia', searchQuery: 'Bella y Bestia Son', pack: 'ninos' },
+  { id: 'kid-15', title: 'Supercalifragilisticoespialidoso', artist: 'Mary Poppins', year: 1964, type: 'group', lang: 'es', note: 'Disney · Mary Poppins', searchQuery: 'Supercalifragilisticoespialidoso Mary Poppins', pack: 'ninos' },
+  { id: 'kid-16', title: 'Un Genio Tan Genial', artist: 'Aladdín', year: 1992, type: 'solo', lang: 'es', note: 'Disney · Aladdín', searchQuery: 'Un Genio Tan Genial Aladdin', pack: 'ninos' },
+  { id: 'kid-17', title: 'De Cero a Héroe', artist: 'Hércules', year: 1997, type: 'group', lang: 'es', note: 'Disney · Hércules', searchQuery: 'De Cero a Heroe Hercules', pack: 'ninos' },
+  { id: 'kid-18', title: 'Por Fin Ya Veo la Luz', artist: 'Enredados', year: 2010, type: 'group', lang: 'es', note: 'Disney · Enredados (Dúo)', searchQuery: 'Por Fin Ya Veo la Luz Enredados', pack: 'ninos' },
+  { id: 'kid-19', title: 'La Familia Madrigal', artist: 'Encanto', year: 2021, type: 'group', lang: 'es', note: 'Disney · Encanto', searchQuery: 'La Familia Madrigal Encanto', pack: 'ninos' },
+  { id: 'kid-20', title: 'Mi Burrito Sabanero', artist: 'Villancico Popular', year: 1975, type: 'group', lang: 'es', note: 'Villancico infantil', searchQuery: 'Mi Burrito Sabanero', pack: 'ninos' },
+  { id: 'kid-21', title: 'La Vaca Lola', artist: 'La Granja de Zenón', year: 2015, type: 'group', lang: 'es', note: 'Canción infantil', searchQuery: 'La Vaca Lola', pack: 'ninos' },
+  { id: 'kid-22', title: 'Bartolito', artist: 'La Granja de Zenón', year: 2016, type: 'group', lang: 'es', note: 'La Granja de Zenón', searchQuery: 'Bartolito La Granja de Zenon', pack: 'ninos' },
+  { id: 'kid-23', title: 'El Auto Bochinchero', artist: 'La Granja de Zenón', year: 2015, type: 'group', lang: 'es', note: 'La Granja de Zenón', searchQuery: 'El Auto Bochinchero', pack: 'ninos' },
+  { id: 'kid-24', title: 'En el Auto de Papá', artist: 'Los Payasos de la Tele', year: 1976, type: 'group', lang: 'es', searchQuery: 'En el Auto de Papa', pack: 'ninos' },
+  { id: 'kid-25', title: 'Hola Don Pepito', artist: 'Los Payasos de la Tele', year: 1973, type: 'group', lang: 'es', searchQuery: 'Hola Don Pepito', pack: 'ninos' },
+  { id: 'kid-26', title: 'Susanita Tiene un Ratón', artist: 'Miliki', year: 1974, type: 'solo', lang: 'es', note: 'Los Payasos de la Tele', searchQuery: 'Susanita Tiene un Raton', pack: 'ninos' },
+  { id: 'kid-27', title: 'La Gallina Turuleca', artist: 'Miliki', year: 1973, type: 'solo', lang: 'es', note: 'Los Payasos de la Tele', searchQuery: 'La Gallina Turuleca', pack: 'ninos' },
+  { id: 'kid-28', title: 'Antes Muerta Que Sencilla', artist: 'María Isabel', year: 2004, type: 'solo', lang: 'es', note: 'Eurovisión Junior 2004', pack: 'ninos' },
+  { id: 'kid-29', title: 'Veo Veo', artist: 'Teresa Rabal', year: 1980, type: 'solo', lang: 'es', searchQuery: 'Veo Veo Teresa Rabal', pack: 'ninos' },
+  { id: 'kid-30', title: 'El Pollito Pío', artist: 'Pulcino Pio', year: 2012, type: 'solo', lang: 'es', searchQuery: 'El Pollito Pio', pack: 'ninos' },
+  { id: 'kid-31', title: 'Osito Gominola', artist: 'Gummibär', year: 2007, type: 'solo', lang: 'es', searchQuery: 'Osito Gominola Gummibar', pack: 'ninos' },
+  { id: 'kid-32', title: 'Axel F', artist: 'Crazy Frog', year: 2005, type: 'solo', lang: 'en', note: 'Crazy Frog', pack: 'ninos' },
+  { id: 'kid-33', title: 'Can\'t Stop the Feeling!', artist: 'Justin Timberlake', year: 2016, type: 'solo', lang: 'en', note: 'Película Trolls', pack: 'ninos' },
+  { id: 'kid-34', title: 'Peaches', artist: 'Jack Black', year: 2023, type: 'solo', lang: 'en', note: 'Super Mario Bros.', pack: 'ninos' },
+  { id: 'kid-35', title: 'Everything Is Awesome', artist: 'Tegan and Sara & The Lonely Island', year: 2014, type: 'group', lang: 'en', note: 'La LEGO Película', pack: 'ninos' },
+  { id: 'kid-36', title: 'Try Everything', artist: 'Shakira', year: 2016, type: 'solo', lang: 'en', note: 'Disney · Zootrópolis', pack: 'ninos' },
+  { id: 'kid-37', title: 'What Does the Fox Say?', artist: 'Ylvis', year: 2013, type: 'group', lang: 'en', pack: 'ninos' },
+  { id: 'kid-38', title: 'Bob Esponja (Tema Principal)', artist: 'Bob Esponja', year: 1999, type: 'group', lang: 'es', note: 'Bob Esponja', searchQuery: 'Bob Esponja', pack: 'ninos' },
+  { id: 'kid-39', title: 'La Patrulla Canina', artist: 'Patrulla Canina', year: 2013, type: 'group', lang: 'es', note: 'PAW Patrol', searchQuery: 'Patrulla Canina', pack: 'ninos' },
+  { id: 'kid-40', title: 'I Like to Move It', artist: 'Reel 2 Real', year: 1994, type: 'group', lang: 'en', note: 'Película Madagascar', pack: 'ninos' },
+
+  // ============ ⚡ MODO JÓVENES — VIRALES Y URBANO ACTUAL (45) ============
+  { id: 'jov-01', title: 'Columbia', artist: 'Quevedo', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-02', title: 'Punto G', artist: 'Quevedo', year: 2022, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-03', title: 'Playa del Inglés', artist: 'Quevedo & Myke Towers', year: 2022, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-04', title: 'LALA', artist: 'Myke Towers', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-05', title: 'LA FALDA', artist: 'Myke Towers', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-06', title: 'SUPERNOVA', artist: 'Saiko', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-07', title: 'POLARIS', artist: 'Saiko', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-08', title: 'LUNA', artist: 'Feid & ATL Jacob', year: 2023, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-09', title: 'Classy 101', artist: 'Feid & Young Miko', year: 2023, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-10', title: 'Si Antes Te Hubiera Conocido', artist: 'KAROL G', year: 2024, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-11', title: 'QLONA', artist: 'KAROL G & Peso Pluma', year: 2023, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-12', title: 'Moscow Mule', artist: 'Bad Bunny', year: 2022, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-13', title: 'Me Porto Bonito', artist: 'Bad Bunny & Chencho Corleone', year: 2022, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-14', title: 'Ojitos Lindos', artist: 'Bad Bunny & Bomba Estéreo', year: 2022, type: 'group', lang: 'es', note: 'Colaboración', pack: 'jovenes' },
+  { id: 'jov-15', title: 'MONACO', artist: 'Bad Bunny', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-16', title: 'Gata Only', artist: 'FloyyMenor & Cris MJ', year: 2024, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-17', title: 'Una Noche en Medellín', artist: 'Cris MJ', year: 2022, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-18', title: 'Santa', artist: 'Rvssian, Rauw Alejandro & Ayra Starr', year: 2024, type: 'group', lang: 'es', note: 'Colaboración', pack: 'jovenes' },
+  { id: 'jov-19', title: 'BESO', artist: 'ROSALÍA & Rauw Alejandro', year: 2023, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-20', title: 'Con Altura', artist: 'ROSALÍA & J Balvin', year: 2019, type: 'group', lang: 'es', note: 'Con El Guincho', pack: 'jovenes' },
+  { id: 'jov-21', title: 'MALAMENTE', artist: 'ROSALÍA', year: 2018, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-22', title: 'LAS BABYS', artist: 'Aitana', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-23', title: 'Formentera', artist: 'Aitana & Nicki Nicole', year: 2021, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-24', title: 'Mon Amour (Remix)', artist: 'zzoilo & Aitana', year: 2021, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-25', title: 'La Niña de la Escuela', artist: 'Lola Índigo, TINI & Belinda', year: 2021, type: 'group', lang: 'es', note: 'Colaboración', pack: 'jovenes' },
+  { id: 'jov-26', title: 'EL TONTO', artist: 'Lola Índigo & Quevedo', year: 2023, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-27', title: 'LA REINA', artist: 'Lola Índigo', year: 2024, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-28', title: 'A Mí', artist: 'Rels B', year: 2019, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-29', title: 'cómo dormiste?', artist: 'Rels B', year: 2022, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-30', title: 'MEMORIAS', artist: 'Mora & Jhayco', year: 2022, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-31', title: 'MODELITO', artist: 'Mora & YOVNGCHIMI', year: 2022, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-32', title: 'CAYÓ LA NOCHE (Remix)', artist: 'La Pantera, Quevedo & Juseph', year: 2022, type: 'group', lang: 'es', note: 'Colaboración', pack: 'jovenes' },
+  { id: 'jov-33', title: 'Fiebre', artist: 'Bad Gyal', year: 2016, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-34', title: 'Chulo', artist: 'Bad Gyal', year: 2023, type: 'solo', lang: 'es', pack: 'jovenes' },
+  { id: 'jov-35', title: 'La_Original.mp3', artist: 'Emilia & TINI', year: 2023, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-36', title: 'Miénteme', artist: 'TINI & Maria Becerra', year: 2021, type: 'group', lang: 'es', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-37', title: 'APT.', artist: 'ROSÉ & Bruno Mars', year: 2024, type: 'group', lang: 'en', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-38', title: 'Die With A Smile', artist: 'Lady Gaga & Bruno Mars', year: 2024, type: 'group', lang: 'en', note: 'Colaboración (Dúo)', pack: 'jovenes' },
+  { id: 'jov-39', title: 'BIRDS OF A FEATHER', artist: 'Billie Eilish', year: 2024, type: 'solo', lang: 'en', pack: 'jovenes' },
+  { id: 'jov-40', title: 'Good Luck, Babe!', artist: 'Chappell Roan', year: 2024, type: 'solo', lang: 'en', pack: 'jovenes' },
+  { id: 'jov-41', title: 'vampire', artist: 'Olivia Rodrigo', year: 2023, type: 'solo', lang: 'en', pack: 'jovenes' },
+  { id: 'jov-42', title: 'Cruel Summer', artist: 'Taylor Swift', year: 2019, type: 'solo', lang: 'en', pack: 'jovenes' },
+  { id: 'jov-43', title: 'Paint The Town Red', artist: 'Doja Cat', year: 2023, type: 'solo', lang: 'en', pack: 'jovenes' },
+  { id: 'jov-44', title: 'Starboy', artist: 'The Weeknd & Daft Punk', year: 2016, type: 'group', lang: 'en', note: 'Colaboración', pack: 'jovenes' },
+  { id: 'jov-45', title: 'Heat Waves', artist: 'Glass Animals', year: 2020, type: 'group', lang: 'en', pack: 'jovenes' }
 ];

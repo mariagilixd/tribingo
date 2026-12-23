@@ -41,12 +41,12 @@
           <span class="brand-title">TRI<span class="brand-accent">BINGO</span></span>
         </div>
         <div class="deck-pill" id="deckPill" title="Canciones disponibles en el mazo">
-          <span id="remainingCount">390</span> canciones · Ronda <span id="roundCount">1</span>
+          <span id="remainingCount">435</span> canciones · Ronda <span id="roundCount">1</span>
         </div>
       </div>
 
-      <!-- Selector Cara A / Cara B -->
-      <div class="side-switch" role="group" aria-label="Nivel de dificultad">
+      <!-- Selector de modo: Cara A / Cara B / Niños / Jóvenes -->
+      <div class="side-switch" role="group" aria-label="Modo de juego">
         <button class="side-btn active" id="btnSideA" data-side="A">
           <span class="side-badge">CARA A</span>
           <span class="side-sub">Principiantes</span>
@@ -54,6 +54,14 @@
         <button class="side-btn" id="btnSideB" data-side="B">
           <span class="side-badge">CARA B</span>
           <span class="side-sub">Expertos</span>
+        </button>
+        <button class="side-btn" id="btnSideK" data-side="K">
+          <span class="side-badge">🧸 NIÑOS</span>
+          <span class="side-sub">Infantil</span>
+        </button>
+        <button class="side-btn" id="btnSideJ" data-side="J">
+          <span class="side-badge">⚡ JÓVENES</span>
+          <span class="side-sub">Actual</span>
         </button>
       </div>
 
@@ -233,7 +241,9 @@
       <div class="setting-block">
         <h4>🎵 Mazos activos</h4>
         <div class="pack-presets" id="packPresets">
-          <button type="button" class="preset-btn" data-preset="all">✅ Todos</button>
+          <button type="button" class="preset-btn" data-preset="all">✅ Clásico</button>
+          <button type="button" class="preset-btn" data-preset="ninos">🧸 Niños</button>
+          <button type="button" class="preset-btn" data-preset="jovenes">⚡ Jóvenes</button>
           <button type="button" class="preset-btn" data-preset="es">🇪🇸 Fiesta ES</button>
           <button type="button" class="preset-btn" data-preset="intl">🌍 Internacional</button>
         </div>

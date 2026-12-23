@@ -251,7 +251,8 @@ window.TribingoAudio = (() => {
       .split(' ')
       .filter((w) => w.length >= 3);
 
-    const isLooseArtist = song.pack === 'cine_disney' || Boolean(song.searchQuery);
+    const isLooseArtist =
+      song.pack === 'cine_disney' || song.pack === 'ninos' || Boolean(song.searchQuery);
     const minScore = isLooseArtist ? 12 : 16;
 
     let best = null;

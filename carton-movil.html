@@ -525,6 +525,16 @@
       background: linear-gradient(135deg, #00c2ff, #6366f1);
     }
 
+    .mini-side-btn[data-side="K"].active {
+      background: linear-gradient(135deg, #1fd974, #ffc700);
+      color: #09150d;
+    }
+
+    .mini-side-btn[data-side="J"].active {
+      background: linear-gradient(135deg, #a855f7, #00c2ff);
+      color: #ffffff;
+    }
+
     .legend-grid {
       margin-top: 8px;
       display: grid;
@@ -703,9 +713,11 @@
         <button class="legend-toggle-btn" id="btnToggleLegend" type="button">
           <span id="legendArrow">▾</span> Colores y categorías
         </button>
-        <div class="mini-side-switch" role="group" aria-label="Modo Cara A o Cara B">
-          <button class="mini-side-btn active" id="btnSideA" data-side="A" type="button">Cara A</button>
-          <button class="mini-side-btn" id="btnSideB" data-side="B" type="button">Cara B</button>
+        <div class="mini-side-switch" role="group" aria-label="Modo de juego">
+          <button class="mini-side-btn active" id="btnSideA" data-side="A" type="button">A</button>
+          <button class="mini-side-btn" id="btnSideB" data-side="B" type="button">B</button>
+          <button class="mini-side-btn" id="btnSideK" data-side="K" type="button">🧸</button>
+          <button class="mini-side-btn" id="btnSideJ" data-side="J" type="button">⚡</button>
         </div>
       </div>
       <div class="legend-grid" id="legendGrid"></div>
@@ -768,6 +780,8 @@
         legendGrid: document.getElementById('legendGrid'),
         btnSideA: document.getElementById('btnSideA'),
         btnSideB: document.getElementById('btnSideB'),
+        btnSideK: document.getElementById('btnSideK'),
+        btnSideJ: document.getElementById('btnSideJ'),
         progressFoot: document.getElementById('progressFoot'),
         bingoOverlay: document.getElementById('bingoOverlay'),
         bingoPlayerBadge: document.getElementById('bingoPlayerBadge'),
@@ -866,10 +880,11 @@
           if (raw) saved = JSON.parse(raw);
         } catch (_) {}
 
+        const VALID_SIDES = ['A', 'B', 'K', 'J'];
         if (urlSeed) {
           state.seed = urlSeed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || makeSeed();
           state.freeCenter = urlFree === '1';
-          state.side = urlSide === 'B' ? 'B' : 'A';
+          state.side = VALID_SIDES.includes(urlSide) ? urlSide : 'A';
           if (saved && saved.seed === state.seed && Array.isArray(saved.marks)) {
             state.marks = saved.marks;
             state.name = saved.name || '';
@@ -879,7 +894,7 @@
           }
         } else if (saved && saved.seed && !forceNew) {
           state.seed = saved.seed;
-          state.side = urlSide === 'B' || urlSide === 'A' ? urlSide : (saved.side === 'B' ? 'B' : 'A');
+          state.side = VALID_SIDES.includes(urlSide) ? urlSide : (VALID_SIDES.includes(saved.side) ? saved.side : 'A');
           state.name = saved.name || '';
           state.soundOn = typeof saved.soundOn === 'boolean' ? saved.soundOn : true;
           state.marks = Array.isArray(saved.marks) ? saved.marks : [];
@@ -891,7 +906,7 @@
           }
         } else {
           state.seed = makeSeed();
-          state.side = urlSide === 'B' ? 'B' : 'A';
+          state.side = VALID_SIDES.includes(urlSide) ? urlSide : 'A';
           state.freeCenter = urlFree === '1';
           state.marks = state.freeCenter ? [12] : [];
           state.name = saved ? saved.name || '' : '';
@@ -974,8 +989,17 @@
       function renderLegend() {
         el.btnSideA.classList.toggle('active', state.side === 'A');
         el.btnSideB.classList.toggle('active', state.side === 'B');
+        if (el.btnSideK) el.btnSideK.classList.toggle('active', state.side === 'K');
+        if (el.btnSideJ) el.btnSideJ.classList.toggle('active', state.side === 'J');
         el.legendGrid.innerHTML = CATEGORIES.map((cat) => {
-          const info = state.side === 'A' ? cat.sideA : cat.sideB;
+          const info =
+            state.side === 'B'
+              ? cat.sideB
+              : state.side === 'K'
+              ? cat.sideK || cat.sideA
+              : state.side === 'J'
+              ? cat.sideJ || cat.sideB
+              : cat.sideA;
           return `
             <div class="legend-pill">
               <span class="legend-dot" style="background:${cat.hex}; box-shadow:0 0 8px ${cat.hex};"></span>
@@ -1159,7 +1183,7 @@
         el.legendArrow.textContent = collapsed ? '▸' : '▾';
       });
 
-      [el.btnSideA, el.btnSideB].forEach((btn) => {
+      [el.btnSideA, el.btnSideB, el.btnSideK, el.btnSideJ].filter(Boolean).forEach((btn) => {
         btn.addEventListener('click', () => {
           state.side = btn.getAttribute('data-side');
           saveState();

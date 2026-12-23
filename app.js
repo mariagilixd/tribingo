@@ -11,7 +11,7 @@
   // ---------- Estado de la aplicación ----------
   const state = {
     phase: 'idle', // idle | spinning | category_ready | playing | time_up | revealed
-    side: 'A', // A (Principiantes) | B (Expertos)
+    side: 'A', // A (Principiantes) | B (Expertos) | K (Niños) | J (Jóvenes)
     timerDuration: 25,
     timerRemaining: 25,
     paused: false,
@@ -19,6 +19,7 @@
     sfxEnabled: true,
     cloudBaseUrl: '',
     activePacks: PACKS.filter((p) => p.defaultOn).map((p) => p.id),
+    savedClassicPacks: null,
     playedIds: [],
     customSongs: [],
     roundNumber: 1,
@@ -43,6 +44,8 @@
     roundCount: document.getElementById('roundCount'),
     btnSideA: document.getElementById('btnSideA'),
     btnSideB: document.getElementById('btnSideB'),
+    btnSideK: document.getElementById('btnSideK'),
+    btnSideJ: document.getElementById('btnSideJ'),
     btnMirror: document.getElementById('btnMirror'),
     btnBingo: document.getElementById('btnBingo'),
     btnQrMobile: document.getElementById('btnQrMobile'),
@@ -121,7 +124,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw);
-      if (saved.side === 'A' || saved.side === 'B') state.side = saved.side;
+      if (['A', 'B', 'K', 'J'].includes(saved.side)) state.side = saved.side;
       if ([15, 20, 25, 30].includes(saved.timerDuration)) state.timerDuration = saved.timerDuration;
       if (typeof saved.mirrorMode === 'boolean') state.mirrorMode = saved.mirrorMode;
       if (typeof saved.sfxEnabled === 'boolean') state.sfxEnabled = saved.sfxEnabled;
@@ -135,6 +138,9 @@
         const newlyAdded = PACKS.filter((p) => p.defaultOn && !savedKnown.includes(p.id)).map((p) => p.id);
         const merged = [...new Set([...validSaved, ...newlyAdded])];
         if (merged.length) state.activePacks = merged;
+      }
+      if (Array.isArray(saved.savedClassicPacks) && saved.savedClassicPacks.length) {
+        state.savedClassicPacks = saved.savedClassicPacks.filter((id) => allPackIds.includes(id));
       }
       if (Array.isArray(saved.playedIds)) state.playedIds = saved.playedIds;
       if (Array.isArray(saved.customSongs)) {
@@ -161,6 +167,7 @@
           sfxEnabled: state.sfxEnabled,
           cloudBaseUrl: state.cloudBaseUrl,
           activePacks: state.activePacks,
+          savedClassicPacks: state.savedClassicPacks,
           knownPackIds: PACKS.map((p) => p.id),
           playedIds: state.playedIds,
           customSongs: persistCustom,
@@ -216,7 +223,17 @@
   }
 
   function getCategoryInfo(cat) {
-    return state.side === 'A' ? cat.sideA : cat.sideB;
+    if (state.side === 'B') return cat.sideB;
+    if (state.side === 'K') return cat.sideK || cat.sideA;
+    if (state.side === 'J') return cat.sideJ || cat.sideB;
+    return cat.sideA;
+  }
+
+  function detectLanguage(song) {
+    if (song.lang === 'es' || song.lang === 'en') return song.lang;
+    if (['fiesta_es', 'verbena_rumba', 'latino', 'indie_es'].includes(song.pack)) return 'es';
+    if (/[áéíóúüñ¿¡]/i.test(`${song.title} ${song.artist}`)) return 'es';
+    return 'en';
   }
 
   function formatDecade(year) {
@@ -228,7 +245,63 @@
   function computeAnswer(song, cat) {
     const year = Number(song.year);
 
-    if (state.side === 'A') {
+    if (state.side === 'K') {
+      switch (cat.id) {
+        case 'pink':
+          return {
+            big: song.type === 'group' ? 'VARIOS / GRUPO' : 'UNA PERSONA (SOLISTA)',
+            detail: song.note ? `${song.artist} · ${song.note}` : song.artist
+          };
+        case 'blue':
+          return {
+            big: detectLanguage(song) === 'es' ? 'ESPAÑOL 🇪🇸' : 'INGLÉS 🇬🇧',
+            detail: `«${song.title}» — ${song.artist}`
+          };
+        case 'yellow':
+          return {
+            big: song.note || song.artist,
+            detail: `${song.artist} (${year})`
+          };
+        case 'green':
+          return {
+            big: '¡RETO SUPERADO! 🎉',
+            detail: `Si cantaste o bailaste «${song.title}», ¡marca casilla!`
+          };
+        case 'purple':
+          return {
+            big: song.title,
+            detail: song.note || song.artist
+          };
+      }
+    } else if (state.side === 'J') {
+      switch (cat.id) {
+        case 'pink':
+          return {
+            big: song.artist,
+            detail: `Canción: «${song.title}» (${year})`
+          };
+        case 'blue':
+          return {
+            big: year < 2022 ? 'ANTES DEL 2022' : '2022 O DESPUÉS',
+            detail: `Publicada en ${year}`
+          };
+        case 'yellow':
+          return {
+            big: `${year}`,
+            detail: `Margen válido (±1 año): ${year - 1} – ${year + 1}`
+          };
+        case 'green':
+          return {
+            big: song.type === 'group' ? 'COLABORACIÓN / GRUPO' : 'SOLISTA',
+            detail: song.note ? `${song.artist} · ${song.note}` : song.artist
+          };
+        case 'purple':
+          return {
+            big: song.title,
+            detail: `Interpretada por ${song.artist} (${year})`
+          };
+      }
+    } else if (state.side === 'A') {
       switch (cat.id) {
         case 'pink':
           return {
@@ -1025,25 +1098,59 @@
 
   // ---------- Event Listeners ----------
   function bindEvents() {
-    // Selector Cara A / Cara B
-    [el.btnSideA, el.btnSideB].forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextSide = btn.getAttribute('data-side');
-        if (nextSide === state.side) return;
-        state.side = nextSide;
-        el.btnSideA.classList.toggle('active', state.side === 'A');
-        el.btnSideB.classList.toggle('active', state.side === 'B');
-        saveState();
-        renderWheel();
-        renderLegend();
-        if (state.phase === 'category_ready' && state.currentCategory) {
-          setPhase('category_ready');
+    function syncSideButtons() {
+      el.btnSideA.classList.toggle('active', state.side === 'A');
+      el.btnSideB.classList.toggle('active', state.side === 'B');
+      if (el.btnSideK) el.btnSideK.classList.toggle('active', state.side === 'K');
+      if (el.btnSideJ) el.btnSideJ.classList.toggle('active', state.side === 'J');
+    }
+
+    function switchSide(nextSide, { autoSwitchPacks = true, silent = false } = {}) {
+      const prevSide = state.side;
+      if (nextSide === prevSide) return;
+
+      if (autoSwitchPacks) {
+        if ((prevSide === 'A' || prevSide === 'B') && (nextSide === 'K' || nextSide === 'J')) {
+          state.savedClassicPacks = [...state.activePacks];
         }
-        showToast(
-          state.side === 'A'
-            ? 'Cara A: Modo Principiantes activado'
-            : 'Cara B: Modo Expertos activado 🔥'
-        );
+        if (nextSide === 'K') {
+          state.activePacks = ['ninos'];
+        } else if (nextSide === 'J') {
+          state.activePacks = ['jovenes'];
+        } else if ((nextSide === 'A' || nextSide === 'B') && (prevSide === 'K' || prevSide === 'J')) {
+          state.activePacks =
+            Array.isArray(state.savedClassicPacks) && state.savedClassicPacks.length
+              ? [...state.savedClassicPacks]
+              : PACKS.filter((p) => p.defaultOn).map((p) => p.id);
+        }
+      }
+
+      state.side = nextSide;
+      syncSideButtons();
+      saveState();
+      renderWheel();
+      renderLegend();
+      updateDeckStats();
+      if (el.settingsDrawer.classList.contains('open')) renderSettingsUI();
+      if (state.phase === 'category_ready' && state.currentCategory) {
+        setPhase('category_ready');
+      }
+
+      if (!silent) {
+        const msgs = {
+          A: 'Cara A: Modo Principiantes activado',
+          B: 'Cara B: Modo Expertos activado 🔥',
+          K: '🧸 Modo Niños activado (mazo Disney y Peques)',
+          J: '⚡ Modo Jóvenes activado (mazo Virales y Urbano Actual)'
+        };
+        showToast(msgs[nextSide] || 'Modo actualizado');
+      }
+    }
+
+    // Selector de modo: Cara A / Cara B / Niños / Jóvenes
+    [el.btnSideA, el.btnSideB, el.btnSideK, el.btnSideJ].filter(Boolean).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchSide(btn.getAttribute('data-side'));
       });
     });
 
@@ -1177,7 +1284,9 @@
 
     if (el.packPresets) {
       const PACK_PRESETS = {
-        all: PACKS.map((p) => p.id),
+        all: PACKS.filter((p) => p.defaultOn).map((p) => p.id),
+        ninos: ['ninos'],
+        jovenes: ['jovenes'],
         es: ['fiesta_es', 'verbena_rumba', 'latino', 'indie_es'],
         intl: ['internacional', 'rock', 'electronica', 'hiphop_rnb', 'cine_disney', 'clasicos_oro']
       };
@@ -1187,12 +1296,32 @@
           const next = PACK_PRESETS[key];
           if (!next || !next.length) return;
           state.activePacks = [...next];
+          if (key === 'ninos' && state.side !== 'K') {
+            state.side = 'K';
+          } else if (key === 'jovenes' && state.side !== 'J') {
+            state.side = 'J';
+          } else if (key === 'all' && (state.side === 'K' || state.side === 'J')) {
+            state.side = 'A';
+          }
+          el.btnSideA.classList.toggle('active', state.side === 'A');
+          el.btnSideB.classList.toggle('active', state.side === 'B');
+          if (el.btnSideK) el.btnSideK.classList.toggle('active', state.side === 'K');
+          if (el.btnSideJ) el.btnSideJ.classList.toggle('active', state.side === 'J');
           saveState();
+          renderWheel();
+          renderLegend();
           renderSettingsUI();
           updateDeckStats();
+          if (state.phase === 'category_ready' && state.currentCategory) {
+            setPhase('category_ready');
+          }
           showToast(
             key === 'all'
-              ? 'Todos los mazos activados 🎵'
+              ? 'Mazo Clásico activado 🎵'
+              : key === 'ninos'
+              ? '🧸 Modo Niños activado (Disney y Peques)'
+              : key === 'jovenes'
+              ? '⚡ Modo Jóvenes activado (Virales y Urbano)'
               : key === 'es'
               ? 'Modo Fiesta Española activado 🇪🇸'
               : 'Modo Internacional activado 🌍'
@@ -1286,6 +1415,8 @@
 
     el.btnSideA.classList.toggle('active', state.side === 'A');
     el.btnSideB.classList.toggle('active', state.side === 'B');
+    if (el.btnSideK) el.btnSideK.classList.toggle('active', state.side === 'K');
+    if (el.btnSideJ) el.btnSideJ.classList.toggle('active', state.side === 'J');
     el.body.classList.toggle('mirror-mode', state.mirrorMode);
     el.btnMirror.classList.toggle('active-toggle', state.mirrorMode);
 
